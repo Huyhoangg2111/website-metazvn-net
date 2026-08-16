@@ -20,8 +20,35 @@ const CAPTCHA_LENGTH = config.captcha.lengths["7-11"];
 const MAX_ATTEMPTS = config.retry.maxAttempts711;
 
 /**
+ * Một số trạng thái 7-Eleven mô tả kiện hàng đang/đã đi về cửa hàng hoàn.
+ * main.js hiện có rule cũ map các cụm "退貨門市" thành "tồn", vì vậy chuẩn hóa
+ * chúng về trạng thái canonical "包裹退往物流中心" để được map thành "Hoàn".
+ *
+ * Không chuẩn hóa "23:59 後將退回物流中心" vì đó là trạng thái cảnh báo
+ * "Hoàn sau 23:59", chưa phải kiện hàng đã bước vào luồng hoàn.
+ */
+function normalizeReturnStatus(status) {
+    const value = String(status || "").trim();
+    const returnShopKeywords = [
+        "即將前往退貨門市",
+        "將配至指定退貨門市",
+        "配達指定退貨門市",
+        "前往指定退貨門市",
+        "指定退貨門市",
+        "退貨門市",
+    ];
+
+    if (returnShopKeywords.some((kw) => value.includes(kw))) {
+        return "包裹退往物流中心";
+    }
+
+    return value;
+}
+
+/**
  * Trích xuất trạng thái + thời gian từ trang kết quả.
- * Chỉ lấy mốc MỚI NHẤT — không ép hoàn theo lịch sử (map ở main.js).
+ * Thu thập tất cả event có timestamp, loại trùng và sort timestamp giảm dần
+ * thay vì giả định phần tử đầu tiên trong DOM là trạng thái mới nhất.
  */
 async function extractData(page) {
     try {
@@ -33,42 +60,66 @@ async function extractData(page) {
                 document.querySelectorAll("div, li, td, p, span")
             );
 
-            let latestStatus = "";
-            let latestTime = "";
+            const entries = [];
+            const seen = new Set();
 
             for (const el of elements) {
                 if (el.children.length > 2) continue;
-                const text = el.innerText.trim();
+
+                const text = (el.innerText || "").trim();
+                if (!text) continue;
+
                 const match = text.match(dateRegex);
+                if (!match) continue;
 
-                if (match) {
-                    const time = match[0];
-                    const lines = text
-                        .split("\n")
-                        .map((l) => l.trim())
-                        .filter((l) => l);
-                    const dateIndex = lines.findIndex((l) => l.includes(time));
+                const time = match[0];
+                const lines = text
+                    .split("\n")
+                    .map((l) => l.trim())
+                    .filter((l) => l);
 
-                    let status = "";
-                    if (dateIndex > 0) {
-                        status = lines[dateIndex - 1];
-                    } else if (lines.length > 1 && dateIndex === 0) {
-                        status = lines[1];
-                    }
+                const dateIndex = lines.findIndex((l) => l.includes(time));
+                let status = "";
 
-                    if (status && time && !latestStatus) {
-                        latestStatus = status;
-                        latestTime = time;
-                    }
+                if (dateIndex > 0) {
+                    status = lines[dateIndex - 1];
+                } else if (dateIndex === 0 && lines.length > 1) {
+                    status = lines[1];
                 }
+
+                if (!status || status === time || status.includes(time)) continue;
+
+                const key = `${status}|${time}`;
+                if (seen.has(key)) continue;
+                seen.add(key);
+                entries.push({ status, time });
             }
 
-            if (!latestStatus || !latestTime) return null;
-            return { status: latestStatus, time: latestTime };
+            if (!entries.length) return null;
+
+            // YYYY/MM/DD HH:mm sort từ điển được vì luôn zero-padded.
+            entries.sort((a, b) => b.time.localeCompare(a.time));
+
+            return {
+                status: entries[0].status,
+                time: entries[0].time,
+                eventCount: entries.length,
+            };
         });
 
         if (result && result.status && result.time) {
-            return `${result.status} | ${result.time}`;
+            const normalizedStatus = normalizeReturnStatus(result.status);
+
+            if (normalizedStatus !== result.status) {
+                log.warn(
+                    `Chuẩn hóa trạng thái hoàn: "${result.status}" -> "${normalizedStatus}"`
+                );
+            }
+
+            log.debug(
+                `Latest 7-11: "${result.status}" | ${result.time} (${result.eventCount || 1} event)`
+            );
+            return `${normalizedStatus} | ${result.time}`;
         }
         return null;
     } catch (e) {
