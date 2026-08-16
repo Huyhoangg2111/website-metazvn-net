@@ -1,0 +1,15 @@
+.env
+node_modules/
+dist/
+data/
+database.db
+database.db-shm
+database.db-wal
+server/trackingbot/credentials.json
+server/trackingbot/app_settings.json
+server/trackingbot/sheets_cache.json
+server/trackingbot/uploads/
+output.txt
+*.log
+*.traineddata
+npm-debug.log*

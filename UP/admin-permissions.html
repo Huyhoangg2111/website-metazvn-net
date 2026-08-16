@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>META Z — Phân Quyền Hệ Thống</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    /* Admin pages use their own complete dark theme CSS, no global style.css needed */
+    html, body { font-family: 'Inter', sans-serif; }
+  </style>
+  <!-- Google Identity Services (OAuth Google) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+  <style>
+    :root {
+      --bg-dark: #090514;
+      --bg-card: rgba(20, 11, 37, 0.65);
+      --border-card: rgba(167, 139, 250, 0.15);
+      --accent-purple: #7c3aed;
+      --accent-neon: #a78bfa;
+      --accent-pink: #d946ef;
+      --accent-cyan: #06b6d4;
+      --text-muted: #94a3b8;
+    }
+
+    body.admin-body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 5% 10%, rgba(217, 70, 239, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 95% 90%, rgba(124, 58, 237, 0.08) 0%, transparent 40%);
+      background-attachment: fixed;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-logo span {
+      background: linear-gradient(135deg, var(--accent-neon), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    /* Auth Screen Overlay */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 5, 20, 0.95);
+      backdrop-filter: blur(20px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 20px rgba(217, 70, 239, 0.15);
+      text-align: center;
+      position: relative;
+    }
+
+    .auth-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #fff, #d2d0dd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .auth-desc {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 32px;
+    }
+
+    .google-btn-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .auth-error {
+      color: #f43f5e;
+      font-size: 13px;
+      margin-top: 16px;
+      font-weight: 500;
+    }
+
+    /* Header override to match wider container */
+    .header-inner {
+      max-width: 1600px !important;
+      width: 95%;
+    }
+
+    /* Main Workspace */
+    .admin-container {
+      max-width: 1600px;
+      width: 95%;
+      margin: 100px auto 40px;
+      padding: 0 24px;
+      box-sizing: border-box;
+      flex-grow: 1;
+    }
+
+    .admin-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 20px;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 16px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+    }
+
+    .user-role {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid rgba(255, 51, 102, 0.3);
+      color: #ff3366;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: rgba(255, 51, 102, 0.1);
+      border-color: #ff3366;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #e2e8f0;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-back:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--accent-neon);
+    }
+
+    /* Tabs Navigation */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 1px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { color: #fff; }
+
+    .tab-btn.active { color: #fff; }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-pink), var(--accent-purple));
+      border-radius: 2px;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .panel-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media(min-width: 1024px) {
+      .panel-row {
+        grid-template-columns: 360px 1fr;
+      }
+    }
+
+    .panel-form {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      backdrop-filter: blur(12px);
+      align-self: start;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding-bottom: 10px;
+      color: #fff;
+    }
+
+    .form-group { margin-bottom: 20px; }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: all 0.2s;
+      box-sizing: border-box;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent-neon);
+      background: rgba(20, 11, 37, 0.9);
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple));
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 10px;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 15px rgba(217, 70, 239, 0.3);
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(217, 70, 239, 0.4);
+    }
+
+    .panel-list {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .table-responsive { overflow-x: auto; margin-top: 10px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    th {
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(9, 5, 20, 0.3);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    /* Keep specific cells nowrap, allowing lists and emails to wrap if needed */
+    td:nth-child(2),
+    td:nth-child(4) {
+      white-space: nowrap;
+    }
+
+    tr:hover td { background: rgba(255,255,255,0.01); }
+
+    .code-box {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      background: rgba(217, 70, 239, 0.08);
+      border: 1px solid rgba(217, 70, 239, 0.2);
+      color: var(--accent-pink);
+      padding: 4px 10px;
+      border-radius: 6px;
+      user-select: all;
+      font-size: 12.5px;
+    }
+
+    .user-role-badge {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 10px;
+      display: inline-block;
+    }
+
+    .action-group { display: flex; gap: 6px; }
+
+    .btn-action {
+      border: none;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-action-outline {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #e2e8f0;
+    }
+    .btn-action-outline:hover {
+      border-color: var(--accent-neon);
+      background: rgba(167, 139, 250, 0.05);
+    }
+
+    .btn-action-danger {
+      background: rgba(244, 63, 94, 0.1);
+      color: #f43f5e;
+      border: 1px solid rgba(244, 63, 94, 0.2);
+    }
+    .btn-action-danger:hover { background: #f43f5e; color: #fff; }
+
+    .checkbox-group {
+      max-height: 160px;
+      overflow-y: auto;
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(0,0,0,0.15);
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .checkbox-item input {
+      cursor: pointer;
+      accent-color: var(--accent-pink);
+    }
+
+    /* Notice banners */
+    .notice-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      background: rgba(217, 70, 239, 0.05);
+      border: 1px solid rgba(217, 70, 239, 0.15);
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: #e2e8f0;
+    }
+
+    .notice-banner .notice-icon { font-size: 18px; flex-shrink: 0; }
+  </style>
+</head>
+<body class="admin-body">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="header" id="header" style="background: rgba(9, 5, 20, 0.75); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-card);">
+    <div class="header-inner">
+      <a href="/" class="header-logo">
+        <img src="/logo.png" alt="META Z Logo" style="width: 32px; height: 32px; border-radius: 8px;" />
+        <span>META Z</span>
+      </a>
+
+      <div class="header-actions" id="user-profile-header" style="display: none;">
+        <div class="user-badge">
+          <span id="user-email-display">user@gmail.com</span>
+          <span class="user-role" id="user-role-display">SUPER ADMIN</span>
+        </div>
+        <a href="/admin" class="btn-back">← Quản lý Key</a>
+        <button class="btn-logout" id="logout-btn">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== GOOGLE OAUTH LOGIN COVER ==================== -->
+  <div class="auth-overlay" id="auth-panel">
+    <div class="auth-card">
+      <div style="display: flex; justify-content: center; margin-bottom: 24px;">
+        <img src="/logo.png" alt="META Z Logo" style="width: 50px; height: 50px; border-radius: 12px;" />
+      </div>
+      <h2 class="auth-title">META Z — Phân Quyền</h2>
+      <p class="auth-desc">Đăng nhập bằng tài khoản <strong>Super Admin</strong> để truy cập trang quản lý phân quyền hệ thống.</p>
+      
+      <div class="google-btn-wrapper">
+        <div id="google-signin-button"></div>
+      </div>
+      
+      <div class="auth-error" id="auth-error-msg"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="admin-container" id="admin-workspace" style="display: none;">
+    <div class="admin-header-row">
+      <div>
+        <h2 style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">Phân Quyền Hệ Thống</h2>
+        <p style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">Quản lý tài khoản Google, vai trò và sản phẩm được cấp quyền quản lý.</p>
+      </div>
+    </div>
+
+    <div class="notice-banner">
+      <span class="notice-icon">🔐</span>
+      <span>Trang này chỉ dành cho <strong>Super Admin</strong>. Mọi thay đổi ở đây ảnh hưởng trực tiếp đến quyền truy cập hệ thống của các tài khoản Google khác.</span>
+    </div>
+
+    <!-- TABS NAVIGATION -->
+    <nav class="tabs-nav" id="admin-tabs">
+      <button class="tab-btn active" data-tab="managers">👥 Phân Quyền Thành Viên</button>
+      <button class="tab-btn" data-tab="products">📦 Quản lý Sản Phẩm</button>
+    </nav>
+
+    <!-- TAB: MANAGERS -->
+    <section class="tab-content active" id="tab-managers">
+      <div class="panel-row">
+        <!-- Manager Creator / Editor -->
+        <div class="panel-form" id="manager-form-container">
+          <h3 class="panel-title" id="manager-form-title">Phân Quyền Thành Viên Mới</h3>
+          
+          <input type="hidden" id="edit-manager-id" value="" />
+
+          <div class="form-group">
+            <label for="manager-email">Email Google</label>
+            <input type="email" class="form-input" id="manager-email" placeholder="example@gmail.com" required />
+          </div>
+
+          <div class="form-group">
+            <label for="manager-role">Vai trò</label>
+            <select class="form-select" id="manager-role">
+              <option value="manager">Manager (Quản lý cấp dưới)</option>
+              <option value="super_admin">Super Admin (Toàn quyền hệ thống)</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="manager-products-group">
+            <label>Sản phẩm được phép quản lý</label>
+            <div class="checkbox-group" id="manager-products-checkboxes">
+              <!-- Dynamically populated products -->
+            </div>
+            <small style="color: var(--text-muted); font-size: 10.5px; display: block; margin-top: 4px;">Chỉ áp dụng với vai trò Manager. Super Admin mặc định có tất cả các quyền.</small>
+          </div>
+
+          <div class="form-group" id="manager-tracking-group">
+            <label>Quyền hệ thống khác</label>
+            <div class="checkbox-group" style="max-height: none;">
+              <label class="checkbox-item">
+                <input type="checkbox" id="manager-access-tracking" />
+                <span>Tra cứu đơn hàng (TrackingBot)</span>
+              </label>
+            </div>
+            <small style="color: var(--text-muted); font-size: 10.5px; display: block; margin-top: 4px;">Cho phép Manager truy cập và vận hành hệ thống Tra cứu đơn hàng.</small>
+          </div>
+
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-submit" id="manager-submit" style="flex-grow: 1;">Lưu phân quyền</button>
+            <button class="btn-logout" id="manager-cancel-edit" style="display: none; border-color: rgba(255,255,255,0.2); color: #fff;">Hủy</button>
+          </div>
+        </div>
+
+        <!-- Manager List -->
+        <div class="panel-list">
+          <h3 class="panel-title" style="border: none; margin-bottom: 12px;">Danh sách tài khoản quản trị viên</h3>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Email</th>
+                  <th>Vai Trò</th>
+                  <th>Sản phẩm quản lý</th>
+                  <th>Ngày Cấp Quyền</th>
+                  <th style="text-align: right; width: 140px;">Hành Động</th>
+                </tr>
+              </thead>
+              <tbody id="managers-table-body">
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--text-muted);">Đang tải dữ liệu...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: PRODUCTS -->
+    <section class="tab-content" id="tab-products">
+      <div class="panel-row">
+        <!-- Product Creator -->
+        <div class="panel-form">
+          <h3 class="panel-title">Thêm Sản Phẩm Mới</h3>
+          
+          <div class="form-group">
+            <label for="product-name">Tên sản phẩm / Tool</label>
+            <input type="text" class="form-input" id="product-name" placeholder="Ví dụ: TikTok Ads Helper" required />
+          </div>
+
+          <div class="form-group">
+            <label for="product-code">Mã tiền tố (Code Prefix)</label>
+            <input type="text" class="form-input" id="product-code" placeholder="Ví dụ: TTAH (Chỉ chữ cái, không dấu)" required />
+            <small style="color: var(--text-muted); font-size: 10.5px; display: block; margin-top: 4px;">Code Prefix sẽ được dùng làm tiền tố key: TTAH-XXXX-XXXX...</small>
+          </div>
+
+          <button class="btn-submit" id="product-submit">Tạo sản phẩm</button>
+        </div>
+
+        <!-- Product List -->
+        <div class="panel-list">
+          <h3 class="panel-title" style="border: none; margin-bottom: 12px;">Danh sách các sản phẩm đang quản trị</h3>
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Tên Sản Phẩm</th>
+                  <th>Mã Tiền Tố (Prefix)</th>
+                  <th>Ngày tạo</th>
+                  <th style="text-align: right; width: 100px;">Hành Động</th>
+                </tr>
+              </thead>
+              <tbody id="products-table-body">
+                <tr>
+                  <td colspan="5" style="text-align: center; color: var(--text-muted);">Đang tải dữ liệu...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Load Permissions Controller -->
+  <script type="module" src="/admin-permissions.js"></script>
+</body>
+</html>

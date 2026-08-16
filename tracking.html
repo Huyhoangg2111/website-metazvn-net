@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TrackingBot Pro UI</title>
+    <link rel="stylesheet" href="/tracking.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-shell">
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-mark" style="background: none; box-shadow: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; border-radius: 8px; overflow: hidden;">
+                    <img src="/logo.png" alt="META Z Logo" style="width: 32px; height: 32px; object-fit: cover;" />
+                </div>
+                <div>
+                    <h1 style="color: #fff; font-size: 16px; font-weight: 700; letter-spacing: -0.02em;">META Z</h1>
+                    <p style="font-size: 11px; margin-top: 2px;">TrackingBot Pro</p>
+                </div>
+            </div>
+
+            <div class="side-actions">
+                <button class="primary-action">▶ Chạy tất cả</button>
+                <button class="danger-action">⏹ Dừng tất cả</button>
+            </div>
+
+            <div id="sheetNav" class="sheet-nav hidden"></div>
+
+            <div class="sidebar-footer">
+                <button class="ghost-btn">🔑 Credentials</button>
+                <button class="ghost-btn">⚙ Cài đặt</button>
+                <button class="ghost-btn">🌗 Theme</button>
+                <button class="ghost-btn danger-text">🔒 Đăng xuất</button>
+            </div>
+        </aside>
+
+        <main class="main">
+            <header class="topbar">
+                <div>
+                    <div class="eyebrow">Dashboard</div>
+                    <h2>Điều khiển tra cứu đơn hàng</h2>
+                </div>
+                <div class="topbar-right">
+                    <div class="runtime" id="runTimer">⏭ Chờ lệnh</div>
+                    <div class="status-chip" id="statusBadge"><span></span>Sẵn sàng</div>
+                    <button class="logout-btn">🔒 Logout</button>
+                </div>
+            </header>
+
+            <section class="stats-grid">
+                <div class="stat-card success">
+                    <span>✅ Thành công</span>
+                    <strong id="gsSuccess">0</strong>
+                </div>
+                <div class="stat-card return">
+                    <span>🔄 Hoàn</span>
+                    <strong id="gsReturn">0</strong>
+                </div>
+                <div class="stat-card other">
+                    <span>📦 Khác</span>
+                    <strong id="gsOther">0</strong>
+                </div>
+                <div class="stat-card ton">
+                    <span>📥 Tồn</span>
+                    <strong id="gsTon">0</strong>
+                </div>
+                <div class="stat-card error">
+                    <span>❌ Lỗi</span>
+                    <strong id="gsNodata">0</strong>
+                </div>
+            </section>
+
+            <section class="dashboard-split">
+                <div class="dashboard-left">
+                    <section class="panel manual-lookup-panel">
+                        <div class="panel-head">
+                            <div>
+                                <h3>🔍 Tra cứu thủ công</h3>
+                                <p>Nhập nhiều mã vận đơn, chọn số luồng và tra ngay trên dashboard.</p>
+                            </div>
+                            <div class="lookup-toolbar">
+                                <label class="lookup-thread-field">
+                                    <span>Luồng</span>
+                                    <input type="number" id="lookupThreads" min="1" max="10" value="2">
+                                </label>
+                                <button class="primary-small" id="btnLookupAll">Tra cứu</button>
+                                <button class="soft-btn">Xóa log</button>
+                            </div>
+                        </div>
+                        <div class="manual-lookup-body">
+                            <div class="manual-input-card">
+                                <label class="field">
+                                    <span>Mã vận đơn</span>
+                                    <textarea id="lookupCodes" class="lookup-textarea dashboard-lookup-textarea" placeholder="Mỗi dòng 1 mã vận đơn..."></textarea>
+                                </label>
+                            </div>
+                            <div class="manual-log-card">
+                                <div class="lookup-head">
+                                    <span>Log tra cứu thủ công</span>
+                                </div>
+                                <div id="lookupLogOutput" class="lookup-log dashboard-lookup-log">
+                                    <div class="empty">Chưa có log</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+
+                <div class="dashboard-right">
+                    <section class="workspace">
+                        <div class="panel sheets-panel">
+                            <div class="panel-head">
+                                <div>
+                                    <h3>Danh sách Sheets</h3>
+                                    <p>Quản lý sheet, chạy từng bảng, theo dõi tiến độ realtime.</p>
+                                </div>
+                                <div class="panel-actions">
+                                    <button class="soft-btn" id="btnEditMode">✏️ Sửa</button>
+                                    <button class="primary-small">+ Thêm Sheet</button>
+                                </div>
+                            </div>
+                            <div id="sheetsList" class="sheets-list"></div>
+                        </div>
+
+                        <div class="panel live-panel">
+                            <div class="panel-head compact">
+                                <div>
+                                    <h3>Live Console</h3>
+                                    <p id="activeLogLabel">Tất cả logs</p>
+                                </div>
+                                <div class="panel-actions">
+                                    <select id="logFilter" class="select">
+                                        <option value="all">Tất cả</option>
+                                        <option value="system">System</option>
+                                        <option value="summary">Summary</option>
+                                        <option value="error">Error</option>
+                                    </select>
+                                    <button class="soft-btn">Xóa</button>
+                                </div>
+                            </div>
+                            <div id="liveLog" class="live-log">
+                                <div class="empty">Chưa có log</div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal-overlay hidden" id="credModal">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>🔑 Cấu hình Google Credentials</h3>
+                <button id="btnCloseCredModal">×</button>
+            </div>
+            <p class="muted">Upload file JSON hoặc paste nội dung credentials.</p>
+            <div class="cred-row">
+                <label class="upload-btn">
+                    📁 Upload JSON
+                    <input type="file" accept=".json" id="credFile" hidden>
+                </label>
+                <button class="soft-btn">📋 Paste JSON</button>
+            </div>
+            <div id="pasteArea" class="paste-area hidden">
+                <textarea id="credJson" placeholder="Paste credentials.json..."></textarea>
+                <button class="primary-small">Lưu credentials</button>
+            </div>
+            <div id="credInfo" class="info-box"></div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="settingsModal">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>⚙ Cài đặt hệ thống</h3>
+                <button id="btnCloseSettingsModal">×</button>
+            </div>
+
+            <div class="form-grid">
+                <label class="field check-field">
+                    <input type="checkbox" id="cronEnable">
+                    <span>Tự động chạy</span>
+                </label>
+                <label class="field">
+                    <span>Chu kỳ</span>
+                    <select id="cronInterval">
+                        <option value="15">15 phút</option>
+                        <option value="30">30 phút</option>
+                        <option value="60">60 phút</option>
+                        <option value="120">120 phút</option>
+                        <option value="360">360 phút</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Chế độ chạy</span>
+                    <select id="executionMode">
+                        <option value="concurrent">Song song nhiều sheet</option>
+                        <option value="sequential">Lần lượt từng sheet</option>
+                    </select>
+                </label>
+                <label class="field">
+                    <span>Luồng / sheet</span>
+                    <input type="number" id="sheetThreadCount" min="1" max="10" value="3">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="/trackingbot/socket.io/socket.io.js"></script>
+    <script type="module" src="/tracking.js"></script>
+</body>
+
+</html>

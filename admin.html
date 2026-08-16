@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>META Z — Quản lý Key Bản Quyền</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/style.css" />
+  <!-- Google Identity Services (OAuth Google) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <style>
+    /* Styling extension specifically for the Admin Dashboard */
+    :root {
+      --bg-dark: #090514;
+      --bg-card: rgba(20, 11, 37, 0.65);
+      --border-card: rgba(167, 139, 250, 0.15);
+      --accent-purple: #7c3aed;
+      --accent-neon: #a78bfa;
+      --accent-pink: #d946ef;
+      --accent-cyan: #06b6d4;
+      --text-muted: #94a3b8;
+    }
+
+    body.admin-body {
+      background-color: var(--bg-dark);
+      background-image: 
+        radial-gradient(circle at 5% 10%, rgba(124, 58, 237, 0.1) 0%, transparent 40%),
+        radial-gradient(circle at 95% 90%, rgba(217, 70, 239, 0.08) 0%, transparent 40%);
+      background-attachment: fixed;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Overrides */
+    .header-logo span {
+      background: linear-gradient(135deg, var(--accent-neon), var(--accent-pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+
+    /* Auth Screen Overlay */
+    .auth-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 5, 20, 0.95);
+      backdrop-filter: blur(20px);
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 20px;
+      padding: 40px 32px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 20px rgba(124, 58, 237, 0.15);
+      text-align: center;
+      position: relative;
+    }
+
+    .auth-card::before {
+      content: '';
+      position: absolute;
+      top: -1px; left: -1px; right: -1px; bottom: -1px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, var(--accent-purple), transparent, var(--accent-pink));
+      z-index: -1;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+      -webkit-mask-composite: xor;
+      padding: 1px;
+      pointer-events: none;
+    }
+
+    .auth-title {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #fff, #d2d0dd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .auth-desc {
+      color: var(--text-muted);
+      font-size: 13px;
+      margin-bottom: 32px;
+    }
+
+    .google-btn-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 24px;
+    }
+
+    .auth-error {
+      color: #f43f5e;
+      font-size: 13px;
+      margin-top: 16px;
+      font-weight: 500;
+    }
+
+    /* Header override to match wider container */
+    .header-inner {
+      max-width: 1600px !important;
+      width: 95%;
+    }
+
+    /* Admin Workspace */
+    .admin-container {
+      max-width: 1600px;
+      width: 95%;
+      margin: 100px auto 40px;
+      padding: 0 24px;
+      box-sizing: border-box;
+      flex-grow: 1;
+    }
+
+    .admin-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 20px;
+    }
+
+    .user-badge {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 6px 16px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-size: 13px;
+    }
+
+    .user-role {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+    }
+
+    .btn-logout {
+      background: transparent;
+      border: 1px solid rgba(255, 51, 102, 0.3);
+      color: #ff3366;
+      font-size: 12px;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-logout:hover {
+      background: rgba(255, 51, 102, 0.1);
+      border-color: #ff3366;
+    }
+
+    /* Tabs Navigation */
+    .tabs-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 32px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      padding-bottom: 1px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+    }
+
+    .tab-btn.active {
+      color: #fff;
+    }
+
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent-purple), var(--accent-pink));
+      border-radius: 2px;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Dashboard Stats Card */
+    .stats-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+
+    .stats-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 12px;
+      padding: 12px 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .stats-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      font-weight: 700;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    .stats-value {
+      font-size: 22px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ffffff, #d2d0dd);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-left: auto;
+    }
+
+    /* General Panel Forms and Tables */
+    .panel-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+    }
+
+    @media(min-width: 1024px) {
+      .panel-row {
+        grid-template-columns: 360px 1fr;
+      }
+    }
+
+    .panel-form {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      backdrop-filter: blur(12px);
+      align-self: start;
+    }
+
+    .panel-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      padding-bottom: 10px;
+      color: #fff;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text-muted);
+    }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: all 0.2s;
+      box-sizing: border-box;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent-neon);
+      background: rgba(20, 11, 37, 0.9);
+      box-shadow: 0 0 0 3px rgba(167, 139, 250, 0.15);
+    }
+
+    .btn-submit {
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));
+      border: none;
+      color: #fff;
+      font-weight: 700;
+      padding: 12px 20px;
+      border-radius: 10px;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 4px 15px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(217, 70, 239, 0.4);
+    }
+
+    /* Panel List / Table View */
+    .panel-list {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    .list-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      max-width: 320px;
+    }
+
+    .table-responsive {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+
+    th {
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(9, 5, 20, 0.3);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+
+    /* Keep Product and Expiry columns nowrap */
+    td:nth-child(1),
+    td:nth-child(4) {
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(9, 5, 20, 0.3);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.5px;
+    }
+
+    tr:hover td {
+      background: rgba(255,255,255,0.01);
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 30px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.2px;
+    }
+
+    .status-active {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .status-blocked {
+      background: rgba(244, 63, 94, 0.1);
+      color: #f43f5e;
+      border: 1px solid rgba(244, 63, 94, 0.2);
+    }
+
+    .status-expired {
+      background: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    /* Code Display blocks */
+    .code-box {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-weight: 700;
+      background: rgba(167, 139, 250, 0.08);
+      border: 1px solid rgba(167, 139, 250, 0.2);
+      color: var(--accent-neon);
+      padding: 4px 10px;
+      border-radius: 6px;
+      user-select: all;
+      font-size: 12.5px;
+    }
+
+    .uuid-box {
+      font-family: 'Consolas', monospace;
+      font-size: 11px;
+      color: #d2d0dd;
+      max-width: 100px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      display: inline-block;
+      vertical-align: middle;
+      transition: max-width 0.2s;
+    }
+
+    .uuid-box:hover {
+      max-width: 280px;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    /* Action Buttons in Tables */
+    .action-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-action {
+      border: none;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-action-outline {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.15);
+      color: #e2e8f0;
+    }
+
+    .btn-action-outline:hover {
+      border-color: var(--accent-neon);
+      background: rgba(167, 139, 250, 0.05);
+    }
+
+    .btn-action-success {
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .btn-action-success:hover {
+      background: #10b981;
+      color: #090514;
+    }
+
+    .btn-action-warning {
+      background: rgba(245, 158, 11, 0.1);
+      color: #f59e0b;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .btn-action-warning:hover {
+      background: #f59e0b;
+      color: #090514;
+    }
+
+    .btn-action-danger {
+      background: rgba(244, 63, 94, 0.1);
+      color: #f43f5e;
+      border: 1px solid rgba(244, 63, 94, 0.2);
+    }
+
+    .btn-action-danger:hover {
+      background: #f43f5e;
+      color: #ffffff;
+    }
+
+    /* Modal dialog overrides */
+    .success-alert {
+      margin-top: 16px;
+      padding: 14px;
+      background: rgba(16, 185, 129, 0.05);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      border-radius: 8px;
+    }
+
+    .success-title {
+      font-size: 11px;
+      color: #10b981;
+      font-weight: 700;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .success-info {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Checkbox Multi-select */
+    .checkbox-group {
+      max-height: 140px;
+      overflow-y: auto;
+      border: 1px solid var(--border-card);
+      border-radius: 10px;
+      padding: 10px;
+      background: rgba(0,0,0,0.15);
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .checkbox-item input {
+      cursor: pointer;
+      accent-color: var(--accent-purple);
+    }
+  </style>
+</head>
+<body class="admin-body">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="header" id="header" style="background: rgba(9, 5, 20, 0.75); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-card);">
+    <div class="header-inner">
+      <a href="/" class="header-logo">
+        <img src="/logo.png" alt="META Z Logo" style="width: 32px; height: 32px; border-radius: 8px;" />
+        <span>META Z</span>
+      </a>
+
+      <!-- Header actions containing logged in user profile -->
+      <div class="header-actions" id="user-profile-header" style="display: none;">
+        <div class="user-badge">
+          <span id="user-email-display">user@gmail.com</span>
+          <span class="user-role" id="user-role-display">ADMIN</span>
+        </div>
+        <a href="/admin-permissions" id="btn-goto-permissions" style="display:none; background:rgba(217,70,239,0.08); border:1px solid rgba(217,70,239,0.2); color:#f472b6; font-size:12px; padding:6px 14px; border-radius:8px; cursor:pointer; font-weight:600; transition:all 0.2s; text-decoration:none;">👥 Phân quyền</a>
+        <button class="btn-logout" id="logout-btn">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== GOOGLE OAUTH LOGIN COVER ==================== -->
+  <div class="auth-overlay" id="auth-panel">
+    <div class="auth-card">
+      <div style="display: flex; justify-content: center; margin-bottom: 24px;">
+        <img src="/logo.png" alt="META Z Logo" style="width: 50px; height: 50px; border-radius: 12px;" />
+      </div>
+      <h2 class="auth-title">META Z — Portal</h2>
+      <p class="auth-desc">Hệ thống quản lý key bản quyền của các phần mềm và tiện ích mở rộng.</p>
+      
+      <!-- Google Sign In Button Container -->
+      <div class="google-btn-wrapper">
+        <div id="google-signin-button"></div>
+      </div>
+      
+      <div class="auth-error" id="auth-error-msg"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE ==================== -->
+  <main class="admin-container" id="admin-workspace" style="display: none;">
+    <div class="admin-header-row">
+      <div>
+        <h2 style="font-size: 24px; font-weight: 800; letter-spacing: -0.5px;">Quản lý Key Bản Quyền</h2>
+        <p style="color: var(--text-muted); font-size: 13px; margin-top: 4px;">Cấp phát, gia hạn và quản lý key bản quyền cho các phần mềm và tiện ích mở rộng.</p>
+      </div>
+    </div>
+
+    <!-- TABS NAVIGATION -->
+    <nav class="tabs-nav" id="admin-tabs">
+      <button class="tab-btn active" data-tab="licenses">🔑 Quản lý Keys</button>
+      <button class="tab-btn" data-tab="autoinbox-stats">📊 Thống kê Auto Inbox</button>
+      <button class="tab-btn" data-tab="download-links" style="display: none;" id="tab-btn-download-links">📥 Cấu hình Tải Tool</button>
+    </nav>
+    <!-- TAB: LICENSES -->
+    <section class="tab-content active" id="tab-licenses">
+      <!-- STATS ROWS -->
+      <div class="stats-grid">
+        <div class="stats-card">
+          <div class="stats-label">Tổng số Key phát hành</div>
+          <div class="stats-value" id="stat-total">0</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-label">Key đang hoạt động</div>
+          <div class="stats-value" style="color: #10b981; -webkit-text-fill-color: initial;" id="stat-active">0</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-label">Thiết bị đã kích hoạt</div>
+          <div class="stats-value" style="color: var(--accent-cyan); -webkit-text-fill-color: initial;" id="stat-bound">0</div>
+        </div>
+        <div class="stats-card">
+          <div class="stats-label">Key đã bị khóa</div>
+          <div class="stats-value" style="color: #f43f5e; -webkit-text-fill-color: initial;" id="stat-blocked">0</div>
+        </div>
+      </div>
+
+      <div class="panel-row">
+        <!-- License Key Creator -->
+        <div class="panel-form">
+          <h3 class="panel-title">Tạo License Key Mới</h3>
+          
+          <div class="form-group">
+            <label for="create-key-product">Chọn Phần mềm</label>
+            <select class="form-select" id="create-key-product">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label for="create-key-days">Thời hạn sử dụng</label>
+            <select class="form-select" id="create-key-days">
+              <option value="30">30 ngày (1 tháng)</option>
+              <option value="90">90 ngày (3 tháng)</option>
+              <option value="180">180 ngày (6 tháng)</option>
+              <option value="365">365 ngày (1 năm)</option>
+              <option value="-1">Vĩnh viễn (Lifetime)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="create-key-note">Ghi chú khách hàng</label>
+            <input type="text" class="form-input" id="create-key-note" placeholder="Tên khách hàng, SĐT, facebook link..." />
+          </div>
+
+          <button class="btn-submit" id="create-key-submit">Tạo Key Bản Quyền</button>
+
+          <!-- Success result display -->
+          <div class="success-alert" id="create-key-success-box" style="display: none;">
+            <div class="success-title">Tạo Key thành công!</div>
+            <div class="code-box" style="display: block; margin: 8px 0; text-align: center;" id="create-key-result-text"></div>
+            <div class="success-info">Sao chép key này gửi cho khách hàng. Thiết bị sẽ tự động liên kết khi kích hoạt lần đầu trên extension.</div>
+          </div>
+        </div>
+
+        <!-- License Key List -->
+        <div class="panel-list">
+          <div class="list-header">
+            <h3 style="font-size: 15px; font-weight: 700;">Danh sách Key đã phát hành</h3>
+            <div style="display: flex; gap: 10px; width: 100%; max-width: 440px;">
+              <select class="form-select" id="filter-key-product" style="max-width: 160px; padding: 8px 12px;">
+                <option value="all">Tất cả sản phẩm</option>
+              </select>
+              <input type="text" class="form-input search-input" id="search-key-input" placeholder="Tìm theo Key hoặc ghi chú..." style="padding: 8px 12px;" />
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>License Key</th>
+                  <th>Khách hàng</th>
+                  <th>Ngày Hết Hạn</th>
+                  <th>Trạng Thái</th>
+                  <th>Mã máy (UUID)</th>
+                  <th style="text-align: right; width: 160px;">Hành Động</th>
+                </tr>
+              </thead>
+              <tbody id="licenses-table-body">
+                <tr>
+                  <td colspan="7" style="text-align: center; color: var(--text-muted);">Đang tải dữ liệu...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: AUTO INBOX STATS -->
+    <section class="tab-content" id="tab-autoinbox-stats">
+      <div class="panel-list" style="width: 100%;">
+        <div class="list-header" style="margin-bottom: 24px;">
+          <div>
+            <h3 style="font-size: 16px; font-weight: 800; color: #fff;">Thống kê lịch sử chạy Auto Inbox</h3>
+            <p style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">Theo dõi tiến độ, số lượng gửi và nội dung tin nhắn của từng key bản quyền theo ngày.</p>
+          </div>
+          <div style="display: flex; flex-wrap: wrap; gap: 10px; width: 100%; max-width: 850px; justify-content: flex-end; align-items: center;">
+            <input type="date" class="form-input" id="stat-filter-date" style="max-width: 150px; padding: 8px 12px;" />
+            <input type="text" class="form-input search-input" id="stat-search-input" placeholder="Tìm theo Key, Khách hàng hoặc Fanpage..." style="max-width: 320px; padding: 8px 12px;" />
+            <button class="btn btn-primary" id="stat-reload-btn" style="padding: 8px 16px; display: inline-flex; align-items: center; height: 38px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+                <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+              </svg>
+              Tải lại
+            </button>
+          </div>
+        </div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>Ngày chạy</th>
+                <th>Khách hàng</th>
+                <th>License Key</th>
+                <th>Fanpage</th>
+                <th style="text-align: center;">Số lượng khách</th>
+                <th style="text-align: center;">Đã gửi thành công</th>
+                <th>Nội dung (Text/Media)</th>
+                <th style="text-align: right; width: 80px;">Hành Động</th>
+              </tr>
+            </thead>
+            <tbody id="stats-table-body">
+              <tr>
+                <td colspan="8" style="text-align: center; color: var(--text-muted);">Đang tải dữ liệu...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: DOWNLOAD LINKS CONFIG -->
+    <section class="tab-content" id="tab-download-links">
+      <div class="panel-list" style="width: 100%;">
+        <div class="list-header" style="margin-bottom: 24px;">
+          <div>
+            <h3 style="font-size: 16px; font-weight: 800; color: #fff;">Cấu hình Link tải & Phiên bản phần mềm</h3>
+            <p style="color: var(--text-muted); font-size: 12px; margin-top: 4px;">Cập nhật link tải xuống, phiên bản và thông số cho các công cụ hiển thị ngoài trang Download.</p>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px;" id="download-links-container">
+          <div style="text-align: center; color: var(--text-muted); padding: 40px; grid-column: 1/-1;">Đang tải cấu hình...</div>
+        </div>
+
+        <div style="margin-top: 28px; display: flex; justify-content: flex-end; gap: 12px;">
+          <button class="btn btn-primary" id="save-download-links-btn" style="padding: 10px 28px; font-weight: 600;">Lưu cấu hình</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Permissions management has been moved to /admin-permissions -->
+  </main>
+
+  <!-- Load Dashboard Controller -->
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>
