@@ -19,9 +19,6 @@ const URL_711 = config.urls["7-11"];
 const CAPTCHA_LENGTH = config.captcha.lengths["7-11"];
 const MAX_ATTEMPTS = config.retry.maxAttempts711;
 
-/**
- * Một số trạng thái 7-Eleven mô tả kiện hàng đang/đã đi về cửa hàng hoàn.
- */
 function normalizeReturnStatus(status) {
     const value = String(status || "").trim();
     const returnShopKeywords = [
@@ -40,10 +37,6 @@ function normalizeReturnStatus(status) {
     return value;
 }
 
-/**
- * Trích xuất trạng thái + thời gian từ trang kết quả.
- * Thu thập tất cả event có timestamp, loại trùng và sort timestamp giảm dần.
- */
 async function extractData(page) {
     try {
         await delay(2000);
@@ -120,14 +113,12 @@ async function extractData(page) {
     }
 }
 
-/**
- * Tra cứu trạng thái 7-11
- * @param {string} code - Mã vận đơn (1 chữ cái + 11 số)
- * @returns {Promise<string|null>} Kết quả dạng "Trạng thái | Thời gian", "TỒN" hoặc null
- */
 export async function track(code, browserRef, providedBrowser = null) {
     let shouldCloseBrowser = false;
     let browser = providedBrowser;
+
+    if (browserRef?.cancelled) return null;
+
     if (!browser) {
         browser = await launchBrowser();
         shouldCloseBrowser = true;
@@ -154,6 +145,11 @@ export async function track(code, browserRef, providedBrowser = null) {
         let attempts = 0;
 
         while (attempts < MAX_ATTEMPTS) {
+            if (browserRef?.cancelled) {
+                log.warn("Task 7-Eleven đã bị huỷ — dừng retry");
+                return null;
+            }
+
             attempts++;
             dialogMessage = "";
             log.info(`Lần ${attempts}/${MAX_ATTEMPTS}`);
@@ -164,6 +160,7 @@ export async function track(code, browserRef, providedBrowser = null) {
                 const captchaImg = await page.$("#ImgVCode");
 
                 if (!inputCode || !inputCaptcha || !captchaImg) {
+                    if (browserRef?.cancelled) return null;
                     log.warn("Không tìm thấy form, reload...");
                     await page.reload({ waitUntil: "networkidle2" });
                     await delay(1500);
@@ -172,9 +169,13 @@ export async function track(code, browserRef, providedBrowser = null) {
 
                 await clearAndType(inputCode, code);
                 await delay(500);
+                if (browserRef?.cancelled) return null;
+
                 const buffer = await captchaImg.screenshot();
                 const captchaText = await recognizeCaptcha(buffer, CAPTCHA_LENGTH);
                 log.debug(`OCR: ${captchaText || "___"}`);
+
+                if (browserRef?.cancelled) return null;
 
                 if (captchaText && captchaText.length === CAPTCHA_LENGTH) {
                     await clearAndType(inputCaptcha, captchaText);
@@ -183,6 +184,8 @@ export async function track(code, browserRef, providedBrowser = null) {
                     if (btnSearch) {
                         await btnSearch.click();
                         await delay(config.retry.delayAfterSubmit);
+
+                        if (browserRef?.cancelled) return null;
 
                         if (dialogMessage.includes("驗證碼") || dialogMessage.includes("錯誤")) {
                             log.warn("Sai captcha (alert popup)");
@@ -196,6 +199,7 @@ export async function track(code, browserRef, providedBrowser = null) {
                         if (content.includes("貨態追蹤")) {
                             log.success("Tra cứu thành công!");
                             await delay(1000);
+                            if (browserRef?.cancelled) return null;
                             const result = await extractData(page);
                             if (result) {
                                 log.success(`KẾT QUẢ: ${result}`);
@@ -214,21 +218,31 @@ export async function track(code, browserRef, providedBrowser = null) {
                     }
                 }
 
+                if (browserRef?.cancelled) return null;
                 await page.reload({ waitUntil: "networkidle2" });
                 await delay(config.retry.delayBetweenAttempts);
 
             } catch (retryError) {
+                if (browserRef?.cancelled) {
+                    log.warn("Task 7-Eleven đã bị huỷ trong lúc retry");
+                    return null;
+                }
+
                 log.warn(`Lỗi lần ${attempts}: ${retryError.message.substring(0, 80)}`);
                 try { await closePage(page); } catch (e) { /* ignore */ }
                 if (shouldCloseBrowser) {
                     try { await closeBrowser(browser); } catch (e) { /* ignore */ }
                 }
 
-                if (attempts < MAX_ATTEMPTS) {
+                if (attempts < MAX_ATTEMPTS && !browserRef?.cancelled) {
                     log.info("Khởi tạo lại page...");
                     if (shouldCloseBrowser) {
                         browser = await launchBrowser();
                         if (browserRef) browserRef.browser = browser;
+                    }
+                    if (browserRef?.cancelled) {
+                        try { if (shouldCloseBrowser) await closeBrowser(browser); } catch (_) { /* ignore */ }
+                        return null;
                     }
                     page = await createPage(browser);
                     setupDialogHandler(page);
@@ -243,7 +257,7 @@ export async function track(code, browserRef, providedBrowser = null) {
         return null;
 
     } catch (error) {
-        log.error("Lỗi:", error.message);
+        if (!browserRef?.cancelled) log.error("Lỗi:", error.message);
         await closePage(page);
         if (shouldCloseBrowser) await closeBrowser(browser);
         return null;

@@ -2,17 +2,22 @@
  * ============================================================
  * MAIN.JS - TrackingBot orchestration
  * ============================================================
- * Batch 1 safety rules:
+ * Safety rules:
  *   - Chỉ ghi "Tồn" khi website trả tín hiệu not-found rõ ràng.
  *   - Timeout / network / parser / captcha failure => "Lỗi".
  *   - "Hoàn sau 23:59" KHÔNG phải trạng thái kết thúc.
  *   - Giữ thứ tự batch: HCT → FAMILY → 7-11 → TCAT.
+ *   - Timeout/abort phải đóng browser của đúng task, không kill browser task khác.
+ *   - HCT dùng session singleton nên được serialize toàn process.
  * ============================================================
  */
 
 import { google } from "googleapis";
 import config from "./config.js";
-import { killAllBrowsers as killBrowsersRaw } from "./browser_utils.js";
+import {
+    killAllBrowsers as killBrowsersRaw,
+    closeBrowser,
+} from "./browser_utils.js";
 
 import * as tracking711 from "./tracking_711.js";
 import * as trackingFamily from "./tracking_family.js";
@@ -21,6 +26,16 @@ import * as trackingTcat from "./tracking_tcat.js";
 
 const CARRIER_ORDER = ["HCT", "FAMILY", "7-11", "TCAT"];
 const FINAL_STATUSES = new Set(["Thành công", "Đã nhận", "Hoàn"]);
+const TRACKING_TIMEOUT_MS = 3 * 60 * 1000;
+
+// HCT dùng module-level shared session. Nếu nhiều sheet chạy song song mà gọi HCT
+// cùng lúc thì cùng page/captcha có thể bị ghi đè. Mutex này serialize HCT toàn process.
+let hctQueue = Promise.resolve();
+function withHctLock(fn) {
+    const run = hctQueue.then(fn, fn);
+    hctQueue = run.catch(() => {});
+    return run;
+}
 
 async function killAllBrowsers() {
     try {
@@ -31,16 +46,10 @@ async function killAllBrowsers() {
     return killBrowsersRaw();
 }
 
+// Không kill toàn bộ browser sau từng carrier: trong chế độ nhiều sheet song song,
+// hành vi đó có thể giết browser của sheet khác đang chạy.
 async function cleanupAfterCarrier(carrier, emit) {
-    try {
-        if (carrier === "HCT" && trackingHtc.resetHctSession) {
-            await trackingHtc.resetHctSession();
-        }
-        await killBrowsersRaw();
-        if (emit) emit(`   🧹 Đã dọn session/browser sau batch ${carrier}`);
-    } catch (e) {
-        if (emit) emit(`   ⚠️ Cleanup ${carrier}: ${e.message}`);
-    }
+    if (emit) emit(`   🧹 Kết thúc batch ${carrier} (browser task tự dọn)`);
 }
 
 // ============================================================
@@ -219,7 +228,7 @@ function parallelismForCarrier(carrier, maxParallel) {
 }
 
 // ============================================================
-// TYPED TRACKING RESULT
+// TYPED TRACKING RESULT + TASK CANCELLATION
 // ============================================================
 function explicitNotFound(rawResult, carrier) {
     const raw = String(rawResult || "").trim();
@@ -235,53 +244,119 @@ function explicitNotFound(rawResult, carrier) {
     return (markers[carrier] || []).some((m) => raw.includes(m));
 }
 
-async function runTrackingModule(carrier, code) {
-    const TIMEOUT_MS = 3 * 60 * 1000;
-    let timeoutId;
+async function stopTrackingTask(carrier, browserRef) {
+    if (browserRef) browserRef.cancelled = true;
+
+    if (carrier === "HCT") {
+        try {
+            if (trackingHtc.resetHctSession) await trackingHtc.resetHctSession();
+        } catch {
+            /* ignore */
+        }
+        return;
+    }
+
+    const browser = browserRef?.browser;
+    if (!browser) return;
     try {
-        const timeoutPromise = new Promise((_, reject) => {
-            timeoutId = setTimeout(() => {
-                const err = new Error(`Timeout after ${TIMEOUT_MS}ms`);
-                err.code = "TRACKING_TIMEOUT";
-                reject(err);
-            }, TIMEOUT_MS);
-        });
+        await closeBrowser(browser);
+    } catch {
+        /* ignore */
+    }
+}
 
-        const trackPromise = (async () => {
-            switch (carrier) {
-                case "HCT":
-                    return trackingHtc.track(code);
-                case "7-11":
-                    return tracking711.track(code);
-                case "TCAT":
-                    return trackingTcat.track(code);
-                case "FAMILY":
-                    return trackingFamily.track(code);
-                default:
-                    throw new Error(`Unsupported carrier: ${carrier}`);
-            }
-        })();
+async function invokeCarrier(carrier, code, browserRef) {
+    switch (carrier) {
+        case "HCT":
+            return withHctLock(() => trackingHtc.track(code, browserRef));
+        case "7-11":
+            return tracking711.track(code, browserRef);
+        case "TCAT":
+            return trackingTcat.track(code, browserRef);
+        case "FAMILY":
+            return trackingFamily.track(code, browserRef);
+        default:
+            throw new Error(`Unsupported carrier: ${carrier}`);
+    }
+}
 
-        const raw = await Promise.race([trackPromise, timeoutPromise]);
+async function runTrackingModule(carrier, code, signal = null) {
+    const browserRef = { browser: null, cancelled: false };
+    let timeoutId = null;
+    let abortHandler = null;
+    let stopped = false;
+
+    const stopOnce = async () => {
+        if (stopped) return;
+        stopped = true;
+        await stopTrackingTask(carrier, browserRef);
+    };
+
+    try {
+        const racers = [invokeCarrier(carrier, code, browserRef)];
+
+        racers.push(
+            new Promise((_, reject) => {
+                timeoutId = setTimeout(() => {
+                    const err = new Error(`Timeout after ${TRACKING_TIMEOUT_MS}ms`);
+                    err.code = "TRACKING_TIMEOUT";
+                    reject(err);
+                }, TRACKING_TIMEOUT_MS);
+            })
+        );
+
+        if (signal) {
+            racers.push(
+                new Promise((_, reject) => {
+                    abortHandler = () => {
+                        const err = new Error("ABORTED");
+                        err.code = "TRACKING_ABORTED";
+                        reject(err);
+                    };
+                    if (signal.aborted) abortHandler();
+                    else signal.addEventListener("abort", abortHandler, { once: true });
+                })
+            );
+        }
+
+        const raw = await Promise.race(racers);
+
         if (explicitNotFound(raw, carrier)) {
-            return { ok: false, kind: "not_found", raw: raw || "", message: "Website xác nhận không có dữ liệu" };
+            return {
+                ok: false,
+                kind: "not_found",
+                raw: raw || "",
+                message: "Website xác nhận không có dữ liệu",
+            };
         }
         if (!raw) {
-            return { ok: false, kind: "lookup_failed", raw: "", message: "Module không trả kết quả" };
+            return {
+                ok: false,
+                kind: "lookup_failed",
+                raw: "",
+                message: "Module không trả kết quả",
+            };
         }
         return { ok: true, kind: "ok", raw: String(raw), message: "" };
     } catch (e) {
-        const kind = e?.code === "TRACKING_TIMEOUT" || /timeout/i.test(e?.message || "")
-            ? "timeout"
-            : "lookup_failed";
+        const aborted = e?.code === "TRACKING_ABORTED" || e?.message === "ABORTED";
+        const timedOut =
+            e?.code === "TRACKING_TIMEOUT" || /timeout/i.test(e?.message || "");
+
+        if (aborted || timedOut) await stopOnce();
+        if (aborted) throw e;
+
         return {
             ok: false,
-            kind,
+            kind: timedOut ? "timeout" : "lookup_failed",
             raw: "",
             message: e?.message || String(e),
         };
     } finally {
         if (timeoutId) clearTimeout(timeoutId);
+        if (signal && abortHandler) {
+            signal.removeEventListener("abort", abortHandler);
+        }
     }
 }
 
@@ -447,7 +522,7 @@ async function runSheet({
         emit(`🚀 [${sheetName}] [${idx}/${grandTotal}] (dòng ${item.rowNumber}): ${item.code} => ${item.carrier}`);
 
         if (signal?.aborted) throw new Error("ABORTED");
-        const result = await runTrackingModule(item.carrier, item.code);
+        const result = await runTrackingModule(item.carrier, item.code, signal);
         if (signal?.aborted) throw new Error("ABORTED");
 
         const applied = applyTrackingResult(result, item.carrier, stats, onCodeResult, item.code);
@@ -473,7 +548,7 @@ async function runSheet({
     try {
         await runByCarrierBatches({ items: pendingItems, maxParallel, signal, emit, processOne });
     } catch (e) {
-        if (e.message !== "ABORTED") throw e;
+        if (e.message !== "ABORTED" && e?.code !== "TRACKING_ABORTED") throw e;
     }
 
     emit(`🏁 [${sheetName}] Xong: ✅ ${stats.thanhCong} thành công  ↩️ ${stats.hoan} hoàn  📦 ${stats.khac} khác  📥 ${stats.ton} tồn  ❌ ${stats.khongDuLieu} lỗi`);

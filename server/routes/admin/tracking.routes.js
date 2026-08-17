@@ -10,8 +10,6 @@ import db from '../../db/index.js';
 import jwt from 'jsonwebtoken';
 import { getTokenFromSocket } from '../../utils/session.js';
 
-// Import tracking bot engine files. Namespace import keeps this compatible with
-// both ESM exports and older CommonJS builds of the tracking bot module.
 import * as trackingBotModule from '../../trackingbot/main.js';
 import { logRequestAudit } from '../../utils/audit.js';
 
@@ -21,7 +19,6 @@ const { runSheet, lookupCode, lookupCodes, killAllBrowsers } = trackingBot;
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Paths
 const TRACKINGBOT_DIR = path.join(__dirname, '..', '..', 'trackingbot');
 const TRACKING_DATA_DIR = process.env.TRACKING_DATA_DIR || path.join(__dirname, '..', '..', '..', 'data', 'trackingbot');
 const CREDENTIALS_PATH = process.env.TRACKING_CREDENTIALS_PATH || path.join(TRACKING_DATA_DIR, 'credentials.json');
@@ -52,17 +49,21 @@ function parseAndValidateServiceAccountJson(raw) {
 
 export default function initTracking(io) {
   const router = express.Router();
-
-  // Apply Auth and Rate limiting to all router endpoints
   router.use(authMiddleware, requireTrackingAccess, adminApiLimiter);
 
   // ──────────────── STATE ────────────────
   const runningSheets = new Map();
   let globalAbort = false;
   let cronJob = null;
+  let runAllActive = false;
+  let runAllPromise = null;
 
   function sheetKey(spreadsheetId, sheetName) {
     return spreadsheetId + '::' + sheetName;
+  }
+
+  function hasActiveTrackingWork() {
+    return runAllActive || runningSheets.size > 0;
   }
 
   // ── APP SETTINGS & CRON ──
@@ -87,15 +88,31 @@ export default function initTracking(io) {
       else clearInterval(cronJob);
       cronJob = null;
     }
+
     if (appSettings.cronEnabled && appSettings.cronInterval > 0) {
       if (!appSettings.lastCronRun) appSettings.lastCronRun = Date.now();
       const intervalMin = appSettings.cronInterval;
+
       const cronCallback = async () => {
         appSettings.lastCronRun = Date.now();
+
+        if (hasActiveTrackingWork()) {
+          const msg = '⏭️ [CRON] Bỏ qua lượt này vì TrackingBot vẫn đang chạy.';
+          console.log(msg);
+          io.emit('log', { msg, type: 'system' });
+          return;
+        }
+
         console.log(`[CRON] Tự động chạy lúc ${new Date().toLocaleString()}`);
         io.emit('log', { msg: '🕒 [CRON] Bắt đầu tự động tra cứu...', type: 'system' });
-        runStartAll(true);
+        try {
+          await runStartAll(true);
+        } catch (e) {
+          console.error('[CRON] TrackingBot error:', e.message);
+          io.emit('log', { msg: '❌ [CRON] ' + e.message, type: 'error' });
+        }
       };
+
       if (intervalMin <= 59) {
         cronJob = cron.schedule(`*/${intervalMin} * * * *`, cronCallback);
         cronJob.start();
@@ -127,56 +144,88 @@ export default function initTracking(io) {
     },
   };
 
-  // Auto start cron if configured
   startCronJob();
 
-  // Helper running function
+  // ── BULK RUN LOCK ──
   async function runStartAll(isCron) {
+    if (runAllActive) {
+      io.emit('log', {
+        msg: isCron
+          ? '⏭️ [CRON] Bỏ qua vì một lượt Start All đang chạy.'
+          : '⚠️ Start All bị từ chối vì một lượt khác đang chạy.',
+        type: 'system',
+      });
+      return null;
+    }
+
     const sheets = sheetApi.get();
     if (!sheets.length) {
       io.emit('log', { msg: '❌ Lỗi: Không có sheet.', type: 'error' });
-      return;
+      return null;
     }
     if (!fs.existsSync(CREDENTIALS_PATH)) {
       io.emit('log', { msg: '❌ Lỗi: Chưa có credentials.', type: 'error' });
-      return;
-    }
-    if (!isCron) {
-      io.emit('log', { msg: '🚀 Bắt đầu quét thủ công...', type: 'system' });
+      return null;
     }
 
-    const mode = appSettings.executionMode || 'concurrent';
-    const threads = appSettings.sheetThreads || 3;
-    io.emit('log', {
-      msg: `🚀 Quét ${sheets.length} bảng [${mode === 'concurrent' ? 'Song song' : 'Lần lượt'}, ${threads} luồng/sheet]`,
-      type: 'system',
-    });
-
-    global.lastRunStats = {
-      codeCache: { thanhCong: [], hoan: [], khac: [], ton: [], loi: [] },
-      summary: { thanhCong: 0, hoan: 0, khac: 0, ton: 0, khongDuLieu: 0 },
-      perSheet: [],
-    };
+    runAllActive = true;
     globalAbort = false;
+    io.emit('run-all-status', { running: true });
 
-    const intercept = (d) => {
-      if (global.lastRunStats.codeCache[d.status]) global.lastRunStats.codeCache[d.status].push(d);
+    const execute = async () => {
+      try {
+        if (!isCron) {
+          io.emit('log', { msg: '🚀 Bắt đầu quét thủ công...', type: 'system' });
+        }
+
+        const mode = appSettings.executionMode || 'concurrent';
+        const threads = appSettings.sheetThreads || 3;
+        io.emit('log', {
+          msg: `🚀 Quét ${sheets.length} bảng [${mode === 'concurrent' ? 'Song song' : 'Lần lượt'}, ${threads} luồng/sheet]`,
+          type: 'system',
+        });
+
+        global.lastRunStats = {
+          codeCache: { thanhCong: [], hoan: [], khac: [], ton: [], loi: [] },
+          summary: { thanhCong: 0, hoan: 0, khac: 0, ton: 0, khongDuLieu: 0 },
+          perSheet: [],
+        };
+
+        const intercept = (d) => {
+          if (global.lastRunStats.codeCache[d.status]) global.lastRunStats.codeCache[d.status].push(d);
+        };
+
+        if (mode === 'concurrent') {
+          const results = await Promise.all(
+            sheets.map((s, i) => startSheet(s, i, threads, intercept, { fromRunAll: true }))
+          );
+          results.forEach((st, i) => aggregateStats(st, sheets[i]));
+        } else {
+          for (let i = 0; i < sheets.length; i++) {
+            if (globalAbort) {
+              io.emit('log', { msg: '⏹ Dừng — bỏ ' + (sheets.length - i) + ' bảng', type: 'system' });
+              break;
+            }
+            aggregateStats(
+              await startSheet(sheets[i], i, threads, intercept, { fromRunAll: true }),
+              sheets[i]
+            );
+          }
+        }
+
+        if (!globalAbort) io.emit('log', { msg: '\n✨ Hoàn thành!', type: 'summary' });
+      } finally {
+        // Dọn session HCT/browser còn sót đúng một lần sau toàn bộ job,
+        // không dọn giữa từng sheet/carrier vì có thể giết task song song.
+        try { await killAllBrowsers(); } catch (_) { /* ignore */ }
+        runAllActive = false;
+        runAllPromise = null;
+        io.emit('run-all-status', { running: false });
+      }
     };
 
-    if (mode === 'concurrent') {
-      const results = await Promise.all(sheets.map((s, i) => startSheet(s, i, threads, intercept)));
-      results.forEach((st, i) => aggregateStats(st, sheets[i]));
-    } else {
-      for (let i = 0; i < sheets.length; i++) {
-        if (globalAbort) {
-          io.emit('log', { msg: '⏹ Dừng — bỏ ' + (sheets.length - i) + ' bảng', type: 'system' });
-          break;
-        }
-        aggregateStats(await startSheet(sheets[i], i, threads, intercept), sheets[i]);
-      }
-    }
-
-    io.emit('log', { msg: '\n✨ Hoàn thành!', type: 'summary' });
+    runAllPromise = execute();
+    return runAllPromise;
   }
 
   function aggregateStats(st, sheet) {
@@ -193,9 +242,20 @@ export default function initTracking(io) {
     }
   }
 
-  async function startSheet(sheet, index, maxParallel, interceptCallback = null) {
+  async function startSheet(sheet, index, maxParallel, interceptCallback = null, options = {}) {
     const key = sheetKey(sheet.spreadsheetId, sheet.sheetName);
     const display = sheet.label || sheet.sheetName;
+
+    // Guard nằm ngay trong helper, không chỉ ở HTTP route.
+    if (runningSheets.has(key)) {
+      io.emit('log', {
+        msg: `⏭️ [${display}] Bỏ qua vì sheet này đang chạy.`,
+        type: 'system',
+        sheetKey: key,
+      });
+      return null;
+    }
+
     const ctl = new AbortController();
     runningSheets.set(key, ctl);
     io.emit('sheet-status', { key, running: true });
@@ -218,16 +278,30 @@ export default function initTracking(io) {
           io.emit('code-result', { key, ...d });
         },
       });
-      io.emit('log', {
-        msg: '🏁 [' + display + '] ✅' + stats.thanhCong + ' 🔄' + stats.hoan + ' 📦' + stats.khac + ' 📥' + (stats.ton || 0) + ' ❌' + stats.khongDuLieu,
-        type: 'summary',
-        sheetKey: key,
-      });
+
+      if (stats) {
+        io.emit('log', {
+          msg: '🏁 [' + display + '] ✅' + stats.thanhCong + ' 🔄' + stats.hoan + ' 📦' + stats.khac + ' 📥' + (stats.ton || 0) + ' ❌' + stats.khongDuLieu,
+          type: 'summary',
+          sheetKey: key,
+        });
+      }
     } catch (e) {
-      if (e?.name !== 'AbortError') io.emit('log', { msg: '❌ [' + display + '] ' + e.message, type: 'error', sheetKey: key });
+      if (e?.name !== 'AbortError' && e?.message !== 'ABORTED' && e?.code !== 'TRACKING_ABORTED') {
+        io.emit('log', { msg: '❌ [' + display + '] ' + e.message, type: 'error', sheetKey: key });
+      }
     } finally {
-      runningSheets.delete(key);
-      io.emit('sheet-status', { key, running: false });
+      // Chỉ xóa controller nếu vẫn là controller của run này.
+      // Tránh run cũ xóa state của run mới trong trường hợp race.
+      if (runningSheets.get(key) === ctl) {
+        runningSheets.delete(key);
+        io.emit('sheet-status', { key, running: false });
+      }
+
+      // Run sheet đơn lẻ: dọn session/browser khi không còn sheet nào chạy.
+      if (!options.fromRunAll && runningSheets.size === 0) {
+        try { await killAllBrowsers(); } catch (_) { /* ignore */ }
+      }
     }
     return stats;
   }
@@ -296,24 +370,36 @@ export default function initTracking(io) {
   router.get('/status', (req, res) => {
     const running = {};
     for (const [key] of runningSheets) running[key] = true;
-    res.json({ running });
+    res.json({ running, runAllActive });
   });
 
   router.post('/start-all', async (req, res) => {
+    if (runAllActive || runningSheets.size > 0) {
+      return res.status(409).json({ error: 'TrackingBot đang chạy. Hãy chờ hoặc dừng job hiện tại.' });
+    }
+
     if (req.body?.sheets?.length) sheetApi.save(req.body.sheets);
     logRequestAudit(req, 'START_ALL_TRACKING', 'tracking_job', null, { sheets_count: req.body?.sheets?.length || 0 });
     res.json({ success: true });
-    runStartAll(req.body?.isCron === true);
+
+    runStartAll(req.body?.isCron === true).catch((e) => {
+      console.error('[TrackingBot] Start All error:', e.message);
+      io.emit('log', { msg: '❌ Start All: ' + e.message, type: 'error' });
+    });
   });
 
   router.post('/start-sheet', async (req, res) => {
     const { spreadsheetId, sheetName, label, maxParallel } = req.body;
     if (!spreadsheetId || !sheetName) return res.status(400).json({ error: 'Thiếu thông tin' });
     if (!fs.existsSync(CREDENTIALS_PATH)) return res.status(400).json({ error: 'Chưa có credentials' });
+    if (runAllActive) return res.status(409).json({ error: 'Start All đang chạy' });
+
     const key = sheetKey(spreadsheetId, sheetName);
     if (runningSheets.has(key)) return res.status(409).json({ error: 'Đang chạy' });
+
     res.json({ success: true });
-    startSheet({ spreadsheetId, sheetName, label }, 0, appSettings.sheetThreads || maxParallel || 3);
+    startSheet({ spreadsheetId, sheetName, label }, 0, maxParallel || appSettings.sheetThreads || 3)
+      .catch((e) => io.emit('log', { msg: '❌ [' + (label || sheetName) + '] ' + e.message, type: 'error' }));
   });
 
   router.post('/stop-sheet', (req, res) => {
@@ -333,18 +419,22 @@ export default function initTracking(io) {
       c.abort();
       keys.push(k);
     }
-    runningSheets.clear();
-    for (const k of keys) io.emit('sheet-status', { key: k, running: false });
+
+    // Không clear map trước khi worker finally chạy; như vậy controller cũ
+    // vẫn có thể tự xác nhận ownership trước khi xóa state.
     await killAllBrowsers();
+
     logRequestAudit(req, 'STOP_ALL_TRACKING', 'tracking_job', null, null);
-    io.emit('log', { msg: '⏹ Dừng tất cả', type: 'system' });
-    res.json({ success: true });
+    io.emit('log', { msg: '⏹ Đã gửi lệnh dừng tất cả', type: 'system' });
+    res.json({ success: true, stopping: keys.length, runAllActive });
   });
 
   router.post('/lookup', async (req, res) => {
     const { spreadsheetId, sheetName, code, label } = req.body;
     if (!spreadsheetId || !sheetName || !code) return res.status(400).json({ error: 'Thiếu dữ liệu' });
     if (!fs.existsSync(CREDENTIALS_PATH)) return res.status(400).json({ error: 'Chưa có credentials' });
+    if (hasActiveTrackingWork()) return res.status(409).json({ error: 'TrackingBot đang chạy; tránh tra cứu chồng task.' });
+
     res.json({ success: true });
     const logFn = (msg) => io.emit('log', { msg, sheetName: label || sheetName, type: '' });
     try {
@@ -361,6 +451,8 @@ export default function initTracking(io) {
     if (!codes?.length) return res.status(400).json({ error: 'Chưa có mã' });
     if (!sheets?.length) return res.status(400).json({ error: 'Chưa có sheet' });
     if (!fs.existsSync(CREDENTIALS_PATH)) return res.status(400).json({ error: 'Chưa có credentials' });
+    if (hasActiveTrackingWork()) return res.status(409).json({ error: 'TrackingBot đang chạy; tránh tra cứu chồng task.' });
+
     res.json({ success: true });
     io.emit('lookup-log', { msg: '🔍 Tra cứu ' + codes.length + ' mã...', type: 'system' });
     try {
@@ -374,6 +466,8 @@ export default function initTracking(io) {
       io.emit('lookup-log', { msg: '\n✨ Xong!', type: 'summary' });
     } catch (e) {
       io.emit('lookup-log', { msg: '❌ ' + e.message, type: 'error' });
+    } finally {
+      try { await killAllBrowsers(); } catch (_) { /* ignore */ }
     }
     io.emit('lookup-done', {});
   });
@@ -441,12 +535,13 @@ export default function initTracking(io) {
 
     socket.emit('state-sync', {
       running,
+      runAllActive,
       logs: sharedUiState.logs,
       sheetProgress: sharedUiState.sheetProgress,
       settings: { ...appSettings, nextRunTime: nextRun },
     });
 
-    socket.emit('init-status', { running });
+    socket.emit('init-status', { running, runAllActive });
   });
 
   return router;
