@@ -1,7 +1,11 @@
 /**
  * ============================================================
  * TRACKING_TCAT.JS - Tra cứu TCAT (T-Cat Logistics)
- * Đơn giản nhất: không captcha, truyền mã qua URL
+ * Không captcha, truyền mã qua URL.
+ *
+ * Batch 1 safety:
+ * - Chỉ trả "TỒN" khi trang có tín hiệu not-found rõ ràng.
+ * - Thiếu selector/status nhưng trang không xác nhận not-found => throw parse error.
  * ============================================================
  */
 
@@ -14,10 +18,19 @@ import { createLogger } from './logger.js';
 
 const log = createLogger("TCAT");
 
+const NOT_FOUND_MARKERS = [
+    "查無資料",
+    "查無貨號",
+    "無此貨號",
+    "查無配送資料",
+    "查無此筆",
+    "沒有符合",
+];
+
 /**
  * Tra cứu trạng thái TCAT
  * @param {string} code - Mã vận đơn (12 chữ số)
- * @returns {Promise<string>} Kết quả dạng "Trạng thái | Thời gian"
+ * @returns {Promise<string>} Kết quả dạng "Trạng thái | Thời gian" hoặc "TỒN"
  */
 export async function track(code, browserRef, providedBrowser = null) {
     let shouldCloseBrowser = false;
@@ -38,35 +51,49 @@ export async function track(code, browserRef, providedBrowser = null) {
         await page.goto(url, { waitUntil: "networkidle2", timeout: 30000 });
         await delay(3000);
 
-        // ===== TRÍCH XUẤT TỪ TRANG =====
-        const data = await page.evaluate(() => {
-            const result = {};
+        const data = await page.evaluate((notFoundMarkers) => {
+            const result = {
+                status: "",
+                time: "",
+                notFound: false,
+                bodySample: "",
+            };
+
+            const bodyText = document.body?.innerText || "";
+            result.bodySample = bodyText.slice(0, 1500);
+            result.notFound = notFoundMarkers.some((m) => bodyText.includes(m));
+
             const items = document.querySelectorAll("li");
             for (const li of items) {
-                const text = li.innerText.trim();
+                const text = (li.innerText || "").trim();
                 if (text.includes("目前狀態")) {
-                    const lines = text.split("\n").map(l => l.trim()).filter(l => l);
+                    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
                     if (lines.length >= 2) result.status = lines[1];
                 }
                 if (text.includes("資料登入時間")) {
-                    const lines = text.split("\n").map(l => l.trim()).filter(l => l);
+                    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
                     if (lines.length >= 2) result.time = lines[1];
                 }
             }
             return result;
-        });
+        }, NOT_FOUND_MARKERS);
 
         if (!data.status) {
-            log.warn("Không tìm thấy trạng thái trên trang — đánh dấu TỒN");
-            await closePage(page);
-            if (shouldCloseBrowser) await closeBrowser(browser);
-            return "TỒN";
+            if (data.notFound) {
+                log.success("Website TCAT xác nhận không có dữ liệu → TỒN");
+                await closePage(page);
+                if (shouldCloseBrowser) await closeBrowser(browser);
+                return "TỒN";
+            }
+
+            const err = new Error("TCAT parse_failed: không tìm thấy trạng thái nhưng trang không báo not-found");
+            err.code = "TCAT_PARSE_FAILED";
+            log.error(err.message);
+            throw err;
         }
 
         const statusText = data.status;
         const timeText = data.time || "";
-
-        // ===== GHÉP KẾT QUẢ =====
         const result = timeText ? `${statusText} | ${timeText}` : statusText;
         log.success(`KẾT QUẢ: ${result}`);
 
