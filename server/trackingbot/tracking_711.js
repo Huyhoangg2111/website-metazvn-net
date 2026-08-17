@@ -21,11 +21,6 @@ const MAX_ATTEMPTS = config.retry.maxAttempts711;
 
 /**
  * Một số trạng thái 7-Eleven mô tả kiện hàng đang/đã đi về cửa hàng hoàn.
- * main.js hiện có rule cũ map các cụm "退貨門市" thành "tồn", vì vậy chuẩn hóa
- * chúng về trạng thái canonical "包裹退往物流中心" để được map thành "Hoàn".
- *
- * Không chuẩn hóa "23:59 後將退回物流中心" vì đó là trạng thái cảnh báo
- * "Hoàn sau 23:59", chưa phải kiện hàng đã bước vào luồng hoàn.
  */
 function normalizeReturnStatus(status) {
     const value = String(status || "").trim();
@@ -47,8 +42,7 @@ function normalizeReturnStatus(status) {
 
 /**
  * Trích xuất trạng thái + thời gian từ trang kết quả.
- * Thu thập tất cả event có timestamp, loại trùng và sort timestamp giảm dần
- * thay vì giả định phần tử đầu tiên trong DOM là trạng thái mới nhất.
+ * Thu thập tất cả event có timestamp, loại trùng và sort timestamp giảm dần.
  */
 async function extractData(page) {
     try {
@@ -96,8 +90,6 @@ async function extractData(page) {
             }
 
             if (!entries.length) return null;
-
-            // YYYY/MM/DD HH:mm sort từ điển được vì luôn zero-padded.
             entries.sort((a, b) => b.time.localeCompare(a.time));
 
             return {
@@ -131,7 +123,7 @@ async function extractData(page) {
 /**
  * Tra cứu trạng thái 7-11
  * @param {string} code - Mã vận đơn (1 chữ cái + 11 số)
- * @returns {Promise<string|null>} Kết quả dạng "Trạng thái | Thời gian" hoặc null
+ * @returns {Promise<string|null>} Kết quả dạng "Trạng thái | Thời gian", "TỒN" hoặc null
  */
 export async function track(code, browserRef, providedBrowser = null) {
     let shouldCloseBrowser = false;
@@ -146,7 +138,6 @@ export async function track(code, browserRef, providedBrowser = null) {
     let page = await createPage(browser);
     let dialogMessage = "";
 
-    // Tự động dismiss alert() popup (7-11 dùng alert khi sai captcha)
     function setupDialogHandler(p) {
         p.on("dialog", async (dialog) => {
             dialogMessage = dialog.message();
@@ -179,10 +170,7 @@ export async function track(code, browserRef, providedBrowser = null) {
                     continue;
                 }
 
-                // Điền mã vận đơn
                 await clearAndType(inputCode, code);
-
-                // Đọc captcha
                 await delay(500);
                 const buffer = await captchaImg.screenshot();
                 const captchaText = await recognizeCaptcha(buffer, CAPTCHA_LENGTH);
@@ -196,7 +184,6 @@ export async function track(code, browserRef, providedBrowser = null) {
                         await btnSearch.click();
                         await delay(config.retry.delayAfterSubmit);
 
-                        // Alert popup đã bị bắt bởi dialog handler
                         if (dialogMessage.includes("驗證碼") || dialogMessage.includes("錯誤")) {
                             log.warn("Sai captcha (alert popup)");
                             await page.reload({ waitUntil: "networkidle2" });
@@ -219,8 +206,10 @@ export async function track(code, browserRef, providedBrowser = null) {
                         } else if (content.includes("驗證碼") || content.includes("錯誤")) {
                             log.warn("Sai captcha");
                         } else if (content.includes("查無")) {
-                            log.error("Mã đơn không tồn tại!");
-                            break;
+                            log.info("Website 7-Eleven xác nhận không có mã/không có dữ liệu");
+                            await closePage(page);
+                            if (shouldCloseBrowser) await closeBrowser(browser);
+                            return "TỒN";
                         }
                     }
                 }
@@ -229,8 +218,6 @@ export async function track(code, browserRef, providedBrowser = null) {
                 await delay(config.retry.delayBetweenAttempts);
 
             } catch (retryError) {
-                // Xử lý protocolTimeout — đóng page cũ, mở page mới;
-                // chỉ đóng browser nếu module tự quản lý browser.
                 log.warn(`Lỗi lần ${attempts}: ${retryError.message.substring(0, 80)}`);
                 try { await closePage(page); } catch (e) { /* ignore */ }
                 if (shouldCloseBrowser) {
@@ -263,7 +250,6 @@ export async function track(code, browserRef, providedBrowser = null) {
     }
 }
 
-// ====== CHẾ ĐỘ STANDALONE ======
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
 if (isMain) {
     const trackingNumber = process.argv[2];
