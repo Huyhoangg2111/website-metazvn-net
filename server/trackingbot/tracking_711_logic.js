@@ -2,18 +2,26 @@
 
 const PICKUP_SUCCESS = "\u5df2\u5b8c\u6210\u5305\u88f9\u6210\u529f\u53d6\u4ef6";
 const RETURN_CANONICAL = "\u5305\u88f9\u9000\u5f80\u7269\u6d41\u4e2d\u5fc3";
+const RETURN_WARNING_ASCII = "23:59\u5f8c\u5c07\u9000\u56de\u7269\u6d41\u4e2d\u5fc3";
+const RETURN_WARNING_FULLWIDTH = "23\uff1a59\u5f8c\u5c07\u9000\u56de\u7269\u6d41\u4e2d\u5fc3";
 
-const RETURN_FLOW_MARKERS = [
+// These markers mean the parcel has actually entered the return route.
+// The 23:59 warning is intentionally NOT included: it is only a warning and
+// the buyer can still pick up the parcel after that warning appears.
+const ACTUAL_RETURN_FLOW_MARKERS = [
     "\u9000\u8ca8\u9580\u5e02", // return shop
     "\u6307\u5b9a\u9000\u8ca8\u9580\u5e02", // designated return shop
     "\u5305\u88f9\u9000\u5f80\u7269\u6d41\u4e2d\u5fc3", // parcel returning to logistics center
-    "23:59\u5f8c\u5c07\u9000\u56de\u7269\u6d41\u4e2d\u5fc3",
-    "23\uff1a59\u5f8c\u5c07\u9000\u56de\u7269\u6d41\u4e2d\u5fc3",
 ];
 
-function isReturnFlowStatus(status) {
+function isReturnWarningStatus(status) {
     const value = String(status || "").trim();
-    return RETURN_FLOW_MARKERS.some((marker) => value.includes(marker));
+    return value.includes(RETURN_WARNING_ASCII) || value.includes(RETURN_WARNING_FULLWIDTH);
+}
+
+function isActualReturnFlowStatus(status) {
+    const value = String(status || "").trim();
+    return ACTUAL_RETURN_FLOW_MARKERS.some((marker) => value.includes(marker));
 }
 
 function resolve711LatestWithHistory(entries) {
@@ -31,16 +39,17 @@ function resolve711LatestWithHistory(entries) {
     const sorted = [...normalized].sort((a, b) => b.time.localeCompare(a.time));
     const latest = sorted[0];
 
-    // The carrier reuses the same pickup-success text in two different flows:
-    // 1) buyer picked up the order => sale success
-    // 2) sender picked up a returned parcel at the designated return shop => return
-    // If the latest event is pickup-success, inspect older events to determine the flow.
+    // 7-Eleven can show a final 23:59 return warning while the parcel is still
+    // available for buyer pickup. Therefore:
+    // - warning -> pickup-success, with no actual return event in between => Success
+    // - warning -> one or more actual return events -> pickup-success => Return
     if (latest.status === PICKUP_SUCCESS) {
-        const hadReturnFlowBeforeLatest = sorted
-            .slice(1)
-            .some((entry) => isReturnFlowStatus(entry.status));
+        const older = sorted.slice(1);
+        const hadActualReturnFlowBeforeLatest = older.some((entry) =>
+            isActualReturnFlowStatus(entry.status)
+        );
 
-        if (hadReturnFlowBeforeLatest) {
+        if (hadActualReturnFlowBeforeLatest) {
             return {
                 status: RETURN_CANONICAL,
                 time: latest.time,
@@ -61,6 +70,7 @@ function resolve711LatestWithHistory(entries) {
 export {
     PICKUP_SUCCESS,
     RETURN_CANONICAL,
-    isReturnFlowStatus,
+    isReturnWarningStatus,
+    isActualReturnFlowStatus,
     resolve711LatestWithHistory,
 };
