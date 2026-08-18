@@ -6,8 +6,7 @@ const RETURN_WARNING_ASCII = "23:59\u5f8c\u5c07\u9000\u56de\u7269\u6d41\u4e2d\u5
 const RETURN_WARNING_FULLWIDTH = "23\uff1a59\u5f8c\u5c07\u9000\u56de\u7269\u6d41\u4e2d\u5fc3";
 
 // These markers mean the parcel has actually entered the return route.
-// The 23:59 warning is intentionally NOT included: it is only a warning and
-// the buyer can still pick up the parcel after that warning appears.
+// The 23:59 warning is intentionally NOT included: it is only a warning.
 const ACTUAL_RETURN_FLOW_MARKERS = [
     "\u9000\u8ca8\u9580\u5e02", // return shop
     "\u6307\u5b9a\u9000\u8ca8\u9580\u5e02", // designated return shop
@@ -39,17 +38,30 @@ function resolve711LatestWithHistory(entries) {
     const sorted = [...normalized].sort((a, b) => b.time.localeCompare(a.time));
     const latest = sorted[0];
 
-    // 7-Eleven can show a final 23:59 return warning while the parcel is still
-    // available for buyer pickup. Therefore:
-    // - warning -> pickup-success, with no actual return event in between => Success
-    // - warning -> one or more actual return events -> pickup-success => Return
+    // The pickup-success text is reused for both buyer pickup and sender pickup
+    // of a returned parcel. If a 23:59 warning exists, only events AFTER the
+    // most recent warning are allowed to decide whether return really started:
+    //
+    // warning -> pickup-success                                => buyer success
+    // warning -> actual return events -> pickup-success       => return
+    //
+    // If no warning exists, any actual return event before the final pickup is
+    // still enough to classify the final pickup as return completion.
     if (latest.status === PICKUP_SUCCESS) {
         const older = sorted.slice(1);
-        const hadActualReturnFlowBeforeLatest = older.some((entry) =>
+        const warningIndex = older.findIndex((entry) =>
+            isReturnWarningStatus(entry.status)
+        );
+
+        const eventsToInspect = warningIndex >= 0
+            ? older.slice(0, warningIndex)
+            : older;
+
+        const hadActualReturnFlow = eventsToInspect.some((entry) =>
             isActualReturnFlowStatus(entry.status)
         );
 
-        if (hadActualReturnFlowBeforeLatest) {
+        if (hadActualReturnFlow) {
             return {
                 status: RETURN_CANONICAL,
                 time: latest.time,
