@@ -49,7 +49,7 @@ const STATUS_RULES = {
     "7-11": [
         {
             status: "Hoàn sau 23:59",
-            regex: [/^包裹今日23[:：]59後將退回物流中心$/],
+            regex: [new RegExp("^包裹今日23[:：]59後將退回物流中心$")],
         },
         { status: "Thành công", exact: ["已完成包裹成功取件"] },
         { status: "tới cửa hàng", exact: ["包裹配達取件門市"] },
