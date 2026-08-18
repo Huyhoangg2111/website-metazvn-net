@@ -12,6 +12,7 @@ import config from './config.js';
 import { recognizeCaptcha } from './captcha_solver.js';
 import { launchBrowser, createPage, navigateTo, clearAndType, delay, closeBrowser, closePage } from './browser_utils.js';
 import { createLogger } from './logger.js';
+import { resolve711LatestWithHistory } from './tracking_711_logic.js';
 
 const log = createLogger("711");
 
@@ -19,27 +20,17 @@ const URL_711 = config.urls["7-11"];
 const CAPTCHA_LENGTH = config.captcha.lengths["7-11"];
 const MAX_ATTEMPTS = config.retry.maxAttempts711;
 
-/**
- * Giữ nguyên trạng thái 7-Eleven do website trả về.
- * Không còn gom mọi trạng thái chứa "退貨門市" thành "包裹退往物流中心",
- * vì theo bảng nghiệp vụ các mốc đang đi về cửa hàng hoàn thuộc "Tồn",
- * còn chỉ "包裹退往物流中心" mới thuộc "Hoàn".
- */
-function normalizeReturnStatus(status) {
-    return String(status || "").trim();
-}
-
 async function extractData(page) {
     try {
         await delay(2000);
 
-        const result = await page.evaluate(() => {
+        const entries = await page.evaluate(() => {
             const dateRegex = /(\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2})/;
             const elements = Array.from(
                 document.querySelectorAll("div, li, td, p, span")
             );
 
-            const entries = [];
+            const results = [];
             const seen = new Set();
 
             for (const el of elements) {
@@ -71,27 +62,26 @@ async function extractData(page) {
                 const key = `${status}|${time}`;
                 if (seen.has(key)) continue;
                 seen.add(key);
-                entries.push({ status, time });
+                results.push({ status, time });
             }
 
-            if (!entries.length) return null;
-            entries.sort((a, b) => b.time.localeCompare(a.time));
-
-            return {
-                status: entries[0].status,
-                time: entries[0].time,
-                eventCount: entries.length,
-            };
+            results.sort((a, b) => b.time.localeCompare(a.time));
+            return results;
         });
 
-        if (result && result.status && result.time) {
-            const normalizedStatus = normalizeReturnStatus(result.status);
-            log.debug(
-                `Latest 7-11: "${result.status}" | ${result.time} (${result.eventCount || 1} event)`
+        const resolved = resolve711LatestWithHistory(entries);
+        if (!resolved?.status || !resolved?.time) return null;
+
+        if (resolved.inferredFromHistory) {
+            log.info(
+                `7-11 return-flow detected from history: latest pickup event is treated as Hoàn (${resolved.time})`
             );
-            return `${normalizedStatus} | ${result.time}`;
         }
-        return null;
+
+        log.debug(
+            `Latest 7-11 resolved: "${resolved.status}" | ${resolved.time} (${entries.length || 1} event)`
+        );
+        return `${resolved.status} | ${resolved.time}`;
     } catch (e) {
         log.error("Lỗi trích xuất:", e.message);
         return null;
