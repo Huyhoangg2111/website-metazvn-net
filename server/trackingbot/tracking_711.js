@@ -19,22 +19,14 @@ const URL_711 = config.urls["7-11"];
 const CAPTCHA_LENGTH = config.captcha.lengths["7-11"];
 const MAX_ATTEMPTS = config.retry.maxAttempts711;
 
+/**
+ * Giữ nguyên trạng thái 7-Eleven do website trả về.
+ * Không còn gom mọi trạng thái chứa "退貨門市" thành "包裹退往物流中心",
+ * vì theo bảng nghiệp vụ các mốc đang đi về cửa hàng hoàn thuộc "Tồn",
+ * còn chỉ "包裹退往物流中心" mới thuộc "Hoàn".
+ */
 function normalizeReturnStatus(status) {
-    const value = String(status || "").trim();
-    const returnShopKeywords = [
-        "即將前往退貨門市",
-        "將配至指定退貨門市",
-        "配達指定退貨門市",
-        "前往指定退貨門市",
-        "指定退貨門市",
-        "退貨門市",
-    ];
-
-    if (returnShopKeywords.some((kw) => value.includes(kw))) {
-        return "包裹退往物流中心";
-    }
-
-    return value;
+    return String(status || "").trim();
 }
 
 async function extractData(page) {
@@ -94,13 +86,6 @@ async function extractData(page) {
 
         if (result && result.status && result.time) {
             const normalizedStatus = normalizeReturnStatus(result.status);
-
-            if (normalizedStatus !== result.status) {
-                log.warn(
-                    `Chuẩn hóa trạng thái hoàn: "${result.status}" -> "${normalizedStatus}"`
-                );
-            }
-
             log.debug(
                 `Latest 7-11: "${result.status}" | ${result.time} (${result.eventCount || 1} event)`
             );

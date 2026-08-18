@@ -3,7 +3,8 @@
  * MAIN.JS - TrackingBot orchestration
  * ============================================================
  * Safety rules:
- *   - Chỉ ghi "Tồn" khi website trả tín hiệu not-found rõ ràng.
+ *   - Mapping trạng thái nằm tập trung trong status_mapper.js.
+ *   - Chỉ ghi "Tồn" do lỗi tra cứu khi website trả not-found rõ ràng.
  *   - Timeout / network / parser / captcha failure => "Lỗi".
  *   - "Hoàn sau 23:59" KHÔNG phải trạng thái kết thúc.
  *   - Giữ thứ tự batch: HCT → FAMILY → 7-11 → TCAT.
@@ -18,6 +19,7 @@ import {
     killAllBrowsers as killBrowsersRaw,
     closeBrowser,
 } from "./browser_utils.js";
+import { translateStatus } from "./status_mapper.js";
 
 import * as tracking711 from "./tracking_711.js";
 import * as trackingFamily from "./tracking_family.js";
@@ -28,8 +30,6 @@ const CARRIER_ORDER = ["HCT", "FAMILY", "7-11", "TCAT"];
 const FINAL_STATUSES = new Set(["Thành công", "Đã nhận", "Hoàn"]);
 const TRACKING_TIMEOUT_MS = 3 * 60 * 1000;
 
-// HCT dùng module-level shared session. Nếu nhiều sheet chạy song song mà gọi HCT
-// cùng lúc thì cùng page/captcha có thể bị ghi đè. Mutex này serialize HCT toàn process.
 let hctQueue = Promise.resolve();
 function withHctLock(fn) {
     const run = hctQueue.then(fn, fn);
@@ -46,146 +46,8 @@ async function killAllBrowsers() {
     return killBrowsersRaw();
 }
 
-// Không kill toàn bộ browser sau từng carrier: trong chế độ nhiều sheet song song,
-// hành vi đó có thể giết browser của sheet khác đang chạy.
 async function cleanupAfterCarrier(carrier, emit) {
     if (emit) emit(`   🧹 Kết thúc batch ${carrier} (browser task tự dọn)`);
-}
-
-// ============================================================
-// STATUS MAPPING
-// ============================================================
-function translateStatus(rawStatus, carrier) {
-    if (!rawStatus) return { status: rawStatus, time: "" };
-
-    const raw = String(rawStatus).trim();
-    let statusZH = raw;
-    let time = "";
-
-    if (raw.includes("|")) {
-        const parts = raw.split("|");
-        statusZH = (parts.shift() || "").trim();
-        time = parts.join("|").trim();
-    }
-
-    let statusVN = statusZH;
-    const rules = {
-        HCT: [
-            [["退回處理中"], "Hoàn"],
-            [["查無狀態"], "tồn"],
-            [["送達超商"], "tới cửa hàng"],
-            [["順利送達"], "Đã nhận"],
-            [["已集貨"], "gom hàng"],
-            [
-                [
-                    "配送中",
-                    "暫置營業所保管中",
-                    "暫置營業所",
-                    "攜回營業所",
-                    "查無此人",
-                    "客戶不在",
-                ],
-                "Đang giao",
-            ],
-            [["轉運中", "空運中"], "vận chuyển"],
-        ],
-        "7-11": [
-            [["23:59", "23：59", "後將退回物流中心"], "Hoàn sau 23:59"],
-            [["已完成包裹成功取件"], "Đã nhận"],
-            [["包裹配達取件門市"], "tới cửa hàng"],
-            [
-                [
-                    "包裹退往物流中心",
-                    "即將前往退貨門市",
-                    "將配至指定退貨門市",
-                    "配達指定退貨門市",
-                    "前往指定退貨門市",
-                    "指定退貨門市",
-                    "退貨門市",
-                ],
-                "Hoàn",
-            ],
-            [
-                [
-                    "交貨便訂單已成立，尚未至門市寄件",
-                    "尚未至門市寄件",
-                ],
-                "tồn",
-            ],
-            [["貨運已取件", "包裹將送往物流中心"], "gom hàng"],
-            [
-                [
-                    "進行理貨轉運中",
-                    "即將前往取件門市",
-                    "前往取件門市",
-                    "寄件門市已收件",
-                    "異常處理中",
-                    "配送異常",
-                    "待與平台確認",
-                    "將與平台確認",
-                    "物流中心理貨完成",
-                    "包裹已送達",
-                    "包裹已於",
-                    "包裹離開",
-                ],
-                "vận chuyển",
-            ],
-        ],
-        TCAT: [
-            [["退貨完成", "客樂得貨物退回中"], "Hoàn"],
-            [["順利送達"], "Đã nhận"],
-            [["已集貨"], "gom hàng"],
-            [["暫置營業所保管中", "配送中", "不在家"], "Đang giao"],
-            [["轉運中", "空運中"], "vận chuyển"],
-        ],
-        FAMILY: [
-            [
-                ["未取退回物流中心", "貨件已退回物流中心", "即將退回寄件店"],
-                "Hoàn",
-            ],
-            [["已完成取件"], "Đã nhận"],
-            [["貨件配達取件店舖", "貨件配送取件店舖"], "tới cửa hàng"],
-            [
-                [
-                    "查無訂單資料",
-                    "查無訂單",
-                    "查無資料",
-                    "訂單成立未寄件",
-                    "訂單失效",
-                ],
-                "tồn",
-            ],
-            [["貨件等待配送中", "貨件進行配送中"], "Đang giao"],
-            [
-                [
-                    "貨件前往物流中心",
-                    "已完成寄件",
-                    "貨件抵達物流中心",
-                    "物流中心理貨中",
-                    "貨件已完成理貨",
-                    "貨件跨區轉運中",
-                ],
-                "vận chuyển",
-            ],
-        ],
-    };
-
-    const carrierRules = rules[carrier] || [];
-    for (const [keywords, translation] of carrierRules) {
-        if (
-            keywords.some((kw) => {
-                if (typeof kw === "object" && kw.and) {
-                    return kw.and.every((part) => statusZH.includes(part));
-                }
-                return statusZH.includes(kw);
-            })
-        ) {
-            statusVN = translation;
-            break;
-        }
-    }
-
-    return { status: statusVN, time };
 }
 
 function formatSheetValues(status, timeRaw, runTime) {
@@ -227,9 +89,6 @@ function parallelismForCarrier(carrier, maxParallel) {
     return Math.max(1, maxParallel || 1);
 }
 
-// ============================================================
-// TYPED TRACKING RESULT + TASK CANCELLATION
-// ============================================================
 function explicitNotFound(rawResult, carrier) {
     const raw = String(rawResult || "").trim();
     if (!raw) return false;
@@ -462,9 +321,6 @@ function createStats(total = 0, invalid = 0) {
     };
 }
 
-// ============================================================
-// RUN SHEET
-// ============================================================
 async function runSheet({
     spreadsheetId,
     sheetName,
@@ -527,7 +383,7 @@ async function runSheet({
 
         const applied = applyTrackingResult(result, item.carrier, stats, onCodeResult, item.code);
         if (applied.kind === "ok") {
-            emit(`   ${applied.status === "Hoàn" ? "↩️" : applied.status === "Đã nhận" || applied.status === "Thành công" ? "✅" : "📦"} ${applied.status}${applied.time ? ` | ${applied.time}` : ""} (dòng ${item.rowNumber})`);
+            emit(`   ${applied.status === "Hoàn" ? "↩️" : applied.status === "Thành công" || applied.status === "Đã nhận" ? "✅" : "📦"} ${applied.status}${applied.time ? ` | ${applied.time}` : ""} (dòng ${item.rowNumber})`);
         } else if (applied.kind === "ton") {
             emit(`   📥 Tồn — website xác nhận không có dữ liệu (dòng ${item.rowNumber})`);
         } else {
@@ -555,9 +411,6 @@ async function runSheet({
     return stats;
 }
 
-// ============================================================
-// LOOKUP SINGLE CODE
-// ============================================================
 async function lookupCode({ spreadsheetId, sheetName, code, credentialsPath, log }) {
     const emit = log || console.log;
     code = String(code).trim();
@@ -576,18 +429,22 @@ async function lookupCode({ spreadsheetId, sheetName, code, credentialsPath, log
         /* ignore */
     }
 
+    let status;
+    let time = "";
     if (!result.ok) {
         if (result.kind === "not_found") {
+            status = "Tồn";
             emit(`📥 Kết quả: Tồn (website xác nhận không có dữ liệu)`);
-            return { status: "Tồn", time: "" };
+        } else {
+            emit(`❌ Không tra cứu được mã ${code} — ${result.kind}${result.message ? `: ${result.message}` : ""}`);
+            return null;
         }
-        emit(`❌ Không tra cứu được mã ${code} — ${result.kind}${result.message ? `: ${result.message}` : ""}`);
-        return null;
+    } else {
+        ({ status, time } = translateStatus(result.raw, carrier));
+        emit(`📦 Kết quả: ${status}${time ? ` | ${time}` : ""}`);
     }
 
-    const { status, time } = translateStatus(result.raw, carrier);
     const runTime = new Date().toLocaleString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh" });
-    emit(`📦 Kết quả: ${status}${time ? ` | ${time}` : ""}`);
 
     try {
         const auth = new google.auth.GoogleAuth({
@@ -622,9 +479,6 @@ async function lookupCode({ spreadsheetId, sheetName, code, credentialsPath, log
     return { status, time };
 }
 
-// ============================================================
-// LOOKUP MULTIPLE CODES
-// ============================================================
 async function lookupCodes({ codes, sheets: sheetList, credentialsPath, log, maxParallel: mp }) {
     const emit = log || console.log;
     const maxParallel = mp || config.concurrency.maxParallel || 3;
