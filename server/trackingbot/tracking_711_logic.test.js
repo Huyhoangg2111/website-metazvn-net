@@ -19,7 +19,7 @@ test("normal buyer pickup remains success", () => {
     assert.equal(result.inferredFromHistory, false);
 });
 
-test("23:59 warning followed directly by pickup-success remains buyer success", () => {
+test("23:59 warning followed by pickup-success remains buyer success", () => {
     const result = resolve711LatestWithHistory([
         { status: SUCCESS, time: "2026/08/13 00:05" },
         { status: RETURN_AFTER_2359, time: "2026/08/12 08:30" },
@@ -30,7 +30,7 @@ test("23:59 warning followed directly by pickup-success remains buyer success", 
     assert.equal(result.inferredFromHistory, false);
 });
 
-test("pickup after parcel actually entered return flow becomes Hoan", () => {
+test("actual return events after 23:59 warning make final pickup Hoan", () => {
     const result = resolve711LatestWithHistory([
         { status: SUCCESS, time: "2026/08/15 17:11" },
         { status: AT_RETURN_SHOP, time: "2026/08/15 17:01" },
@@ -43,6 +43,18 @@ test("pickup after parcel actually entered return flow becomes Hoan", () => {
     assert.equal(result.status, RETURN_CANONICAL);
     assert.equal(result.time, "2026/08/15 17:11");
     assert.equal(result.inferredFromHistory, true);
+});
+
+test("old return-like events before the warning do not override buyer success", () => {
+    const result = resolve711LatestWithHistory([
+        { status: SUCCESS, time: "2026/08/15 17:11" },
+        { status: RETURN_AFTER_2359, time: "2026/08/15 08:30" },
+        { status: AT_RETURN_SHOP, time: "2026/08/14 17:01" },
+        { status: AT_PICKUP_SHOP, time: "2026/08/13 00:38" },
+    ]);
+
+    assert.equal(result.status, SUCCESS);
+    assert.equal(result.inferredFromHistory, false);
 });
 
 test("non-success latest event is left unchanged", () => {
