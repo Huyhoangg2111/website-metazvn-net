@@ -12,6 +12,7 @@ import config from './config.js';
 import { recognizeCaptcha } from './captcha_solver.js';
 import { launchBrowser, createPage, navigateTo, clearAndType, delay, closeBrowser, closePage } from './browser_utils.js';
 import { createLogger } from './logger.js';
+import { resolveFamilyLatestWithHistory } from './tracking_family_logic.js';
 
 const log = createLogger("FAMILY");
 
@@ -27,9 +28,6 @@ const SELECTORS = {
     btnSubmit: "#aInquiry",
 };
 
-/**
- * Chụp captcha qua selector cố định của FamilyMart.
- */
 async function findAndCaptureCaptcha(frame) {
     try {
         await frame.waitForSelector(SELECTORS.captchaImage, {
@@ -39,10 +37,7 @@ async function findAndCaptureCaptcha(frame) {
 
         await frame.waitForFunction((selector) => {
             const img = document.querySelector(selector);
-            return img &&
-                img.complete &&
-                img.naturalWidth > 0 &&
-                img.naturalHeight > 0;
+            return img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
         }, { timeout: 10000 }, SELECTORS.captchaImage);
 
         const base64Data = await frame.$eval(SELECTORS.captchaImage, (img) => {
@@ -53,7 +48,7 @@ async function findAndCaptureCaptcha(frame) {
                 const context = canvas.getContext("2d");
                 context.drawImage(img, 0, 0);
                 return canvas.toDataURL("image/png");
-            } catch (error) {
+            } catch (_) {
                 return null;
             }
         });
@@ -65,17 +60,12 @@ async function findAndCaptureCaptcha(frame) {
             "base64"
         );
         return await recognizeCaptcha(imageBuffer, CAPTCHA_LENGTH, { verbose: true });
-
     } catch (e) {
         log.error("Lỗi đọc captcha:", e.message);
         return null;
     }
 }
 
-/**
- * Yêu cầu FamilyMart tạo captcha mới và chờ ảnh mới tải xong.
- * So sánh src để tránh OCR lại ảnh cũ sau khi click reload.
- */
 async function reloadCaptcha(frame) {
     const oldSrc = await frame
         .$eval(SELECTORS.captchaImage, img => img.src)
@@ -93,34 +83,30 @@ async function reloadCaptcha(frame) {
                 img.naturalWidth > 0 &&
                 img.naturalHeight > 0;
         }, { timeout: 10000 }, SELECTORS.captchaImage, oldSrc);
-    } catch (e) {
+    } catch (_) {
         log.warn("Captcha chưa xác nhận đổi src, tiếp tục với ảnh hiện tại");
         await delay(1000);
     }
 }
 
-/**
- * Đóng popup lỗi (SweetAlert2)
- */
 async function closeErrorPopup(frame) {
     try {
         await delay(600);
         const selectors = [".swal2-confirm", ".swal2-close", "button.confirm"];
         for (const sel of selectors) {
             const btn = await frame.$(sel);
-            if (btn) {
-                const visible = await btn.evaluate(el => {
-                    const style = window.getComputedStyle(el);
-                    return style.display !== "none";
-                });
-                if (visible) {
-                    await btn.click();
-                    await delay(300);
-                    return;
-                }
+            if (!btn) continue;
+            const visible = await btn.evaluate(el => {
+                const style = window.getComputedStyle(el);
+                return style.display !== "none";
+            });
+            if (visible) {
+                await btn.click();
+                await delay(300);
+                return;
             }
         }
-    } catch (e) { /* popup không tồn tại */ }
+    } catch (_) { /* popup không tồn tại */ }
 }
 
 const FAMILY_RESULT_MARKERS = [
@@ -162,7 +148,8 @@ async function getCombinedVisibleText(page, frame) {
 }
 
 /**
- * Lấy trạng thái từ popup chi tiết
+ * Lấy toàn bộ timeline từ popup chi tiết, sort theo timestamp và suy luận
+ * business outcome từ lịch sử. Không phụ thuộc thứ tự DOM của popup.
  */
 async function getStatusFromPopup(page) {
     try {
@@ -174,22 +161,10 @@ async function getStatusFromPopup(page) {
             await delay(2000);
         }
 
-        const result = await page.evaluate(() => {
-            const document = window.document;
-            const allText = document.body.innerText;
-            const lines = allText.split("\n").map(l => l.trim()).filter(l => l);
+        const entries = await page.evaluate(() => {
+            const allText = document.body?.innerText || "";
+            const lines = allText.split("\n").map((line) => line.trim()).filter(Boolean);
 
-            // Chỉ lấy mốc MỚI NHẤT (không ép hoàn theo lịch sử)
-            let latestStatus = "";
-            let latestTime = "";
-
-            const skipPatterns = [
-                "物流追蹤", "貨件明細", "訂單編號", "取貨截止",
-                "取件店舖", "退貨店舖", "地址", "電話",
-                "關閉", "查看", "全家", "more",
-            ];
-
-            // Mốc chuẩn Family (bảng map sheet)
             const knownStatuses = [
                 "貨件配達取件店舖",
                 "貨件配送取件店舖",
@@ -208,68 +183,58 @@ async function getStatusFromPopup(page) {
                 "訂單成立未寄件",
             ];
 
+            const timeRegex = /^\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2}$/;
+            const results = [];
+            const seen = new Set();
+
             for (let i = 0; i < lines.length; i++) {
                 const line = lines[i];
-                const isStatusLine =
-                    /[\u4e00-\u9fff]/.test(line) && !/^\d{4}\/\d{2}\/\d{2}/.test(line);
-                if (!isStatusLine) continue;
-                const isKnownStatus = knownStatuses.some((s) => line.includes(s));
-                if (!isKnownStatus && skipPatterns.some((p) => line.includes(p))) continue;
-                if (!isKnownStatus && line.length > 24) continue;
+                const status = knownStatuses.find((candidate) => line.includes(candidate));
+                if (!status) continue;
 
                 let time = "";
-                for (let j = i + 1; j < Math.min(i + 3, lines.length); j++) {
-                    if (lines[j].match(/\d{4}\/\d{2}\/\d{2}/)) {
+                for (let j = i + 1; j < Math.min(i + 4, lines.length); j++) {
+                    if (timeRegex.test(lines[j])) {
                         time = lines[j];
                         break;
                     }
                 }
                 if (!time) continue;
 
-                // Ưu tiên dòng khớp mốc known; không thì lấy dòng status đầu
-                if (!latestStatus) {
-                    latestStatus = line;
-                    latestTime = time;
-                }
+                const key = `${status}|${time}`;
+                if (seen.has(key)) continue;
+                seen.add(key);
+                results.push({ status, time });
             }
 
-            // Fallback regex nếu parse line-by-line fail
-            if (!latestStatus || !latestTime) {
-                const match = allText.match(
-                    /(貨件配達取件店舖|貨件配送取件店舖|未取退回物流中心|貨件已退回物流中心|即將退回寄件店|已完成取件|已完成寄件|貨件等待配送中|貨件進行配送中|貨件前往物流中心|貨件抵達物流中心|物流中心理貨中|貨件已完成理貨|貨件跨區轉運中|訂單成立未寄件)[^\n]*\n\s*(\d{4}\/\d{2}\/\d{2}\s+\d{2}:\d{2})/
-                );
-                if (match) {
-                    latestStatus = match[1];
-                    latestTime = match[2];
-                }
-            } else {
-                // Chuẩn hóa latest về known phrase nếu chứa trong text
-                for (const k of knownStatuses) {
-                    if (latestStatus.includes(k)) {
-                        latestStatus = k;
-                        break;
-                    }
-                }
-            }
-
-            return {
-                status: latestStatus,
-                time: latestTime,
-                found: !!(latestStatus && latestTime),
-            };
+            return results;
         });
 
-        return result.found ? result : null;
+        const resolved = resolveFamilyLatestWithHistory(entries);
+        if (!resolved?.status || !resolved?.time) return null;
 
+        if (resolved.inferredFromHistory) {
+            log.info(
+                `Family return-flow detected from history: final pickup is treated as Hoàn (${resolved.time})`
+            );
+        }
+
+        log.debug(
+            `Latest FAMILY resolved: "${resolved.status}" | ${resolved.time} (${entries.length || 1} event)`
+        );
+
+        return {
+            status: resolved.status,
+            time: resolved.time,
+            found: true,
+            eventCount: entries.length,
+        };
     } catch (e) {
         log.error("Lỗi đọc popup:", e.message);
         return null;
     }
 }
 
-/**
- * Raw Family: "狀態中文 | time" — map VN ở main.js (không ép hoàn).
- */
 function resolveStatus(info) {
     const time = (info.time || "").trim();
     const status = (info.status || "").trim();
@@ -280,19 +245,16 @@ async function clickDetailAndExtract(page) {
     await delay(1000);
     log.info("Tìm nút '查看貨件明細'...");
 
-    // Helper: sau khi click, đọc popup
     const extractAfterClick = async () => {
         await delay(3000);
         const info = await getStatusFromPopup(page);
         if (info && info.status) return resolveStatus(info);
-        // Thử lần 2 nếu popup chậm
         await delay(2000);
         const info2 = await getStatusFromPopup(page);
         if (info2 && info2.status) return resolveStatus(info2);
         return null;
     };
 
-    // Cách 1: Tìm trong tất cả frames theo text
     for (const f of page.frames()) {
         try {
             const buttons = await f.$$('button, a, [role="button"], .btn');
@@ -302,7 +264,7 @@ async function clickDetailAndExtract(page) {
                     log.debug(`Tìm thấy nút: "${text}"`);
                     try {
                         await btn.click();
-                    } catch (clickErr) {
+                    } catch (_) {
                         log.debug("Click gây context change, tiếp tục...");
                     }
                     return await extractAfterClick();
@@ -316,7 +278,6 @@ async function clickDetailAndExtract(page) {
         }
     }
 
-    // Cách 2: Evaluate trực tiếp trên page
     try {
         const buttonInfo = await page.evaluate(() => {
             const elements = document.querySelectorAll('button, a, [role="button"]');
@@ -337,7 +298,7 @@ async function clickDetailAndExtract(page) {
                     const elements = document.querySelectorAll('button, a, [role="button"]');
                     elements[index]?.click();
                 }, buttonInfo.index);
-            } catch (clickErr) {
+            } catch (_) {
                 log.debug("Click gây context change, tiếp tục...");
             }
             return await extractAfterClick();
@@ -353,11 +314,6 @@ async function clickDetailAndExtract(page) {
     return null;
 }
 
-/**
- * Tra cứu trạng thái FamilyMart
- * @param {string} code - Mã vận đơn (11 chữ số)
- * @returns {Promise<string|null>}
- */
 export async function track(code, browserRef, providedBrowser = null) {
     let shouldCloseBrowser = false;
     let browser = providedBrowser;
@@ -365,15 +321,12 @@ export async function track(code, browserRef, providedBrowser = null) {
         browser = await launchBrowser();
         shouldCloseBrowser = true;
     }
-    if (browserRef) {
-        browserRef.browser = browser;
-    }
+    if (browserRef) browserRef.browser = browser;
     const page = await createPage(browser);
 
     try {
         await navigateTo(page, URL_FAMILY, 3000);
         log.info(`Tra cứu: ${code}`);
-
         let attempts = 0;
 
         const findFrame = async () => {
@@ -400,7 +353,7 @@ export async function track(code, browserRef, providedBrowser = null) {
                 try {
                     const input = await frame.$(SELECTORS.inputCode);
                     await clearAndType(input, code);
-                } catch (e) {
+                } catch (_) {
                     log.warn("Không điền được mã");
                     continue;
                 }
@@ -408,9 +361,7 @@ export async function track(code, browserRef, providedBrowser = null) {
                 const captcha = await findAndCaptureCaptcha(frame);
                 if (!captcha || captcha.length !== CAPTCHA_LENGTH) {
                     log.warn("Captcha không hợp lệ");
-                    try {
-                        await reloadCaptcha(frame);
-                    } catch (e) { /* ignore */ }
+                    try { await reloadCaptcha(frame); } catch (_) { /* ignore */ }
                     continue;
                 }
 
@@ -418,18 +369,18 @@ export async function track(code, browserRef, providedBrowser = null) {
                 try {
                     const inputCaptcha = await frame.$(SELECTORS.inputCaptcha);
                     await clearAndType(inputCaptcha, captcha);
-                } catch (e) {
+                } catch (_) {
                     continue;
                 }
 
                 await closeErrorPopup(frame);
-
                 log.info("Submit...");
+
                 try {
                     const btn = await frame.$(SELECTORS.btnSubmit);
                     await btn.click();
                     await delay(3000);
-                } catch (e) {
+                } catch (_) {
                     continue;
                 }
 
@@ -448,7 +399,6 @@ export async function track(code, browserRef, providedBrowser = null) {
                     log.success("Website báo 查無訂單資料 → tồn");
                     await closePage(page);
                     if (shouldCloseBrowser) await closeBrowser(browser);
-                    // Format "狀態 | time" để main.js translateStatus map → tồn
                     return "查無訂單資料 |";
                 }
 
@@ -493,7 +443,6 @@ export async function track(code, browserRef, providedBrowser = null) {
                 log.warn("Không tìm thấy kết quả, reload trang...");
                 await page.reload({ waitUntil: "networkidle2" });
                 await delay(3000);
-
             } catch (loopErr) {
                 if (loopErr.message && loopErr.message.includes("Execution context")) {
                     log.warn("Frame bị mất, reload trang...");
@@ -511,7 +460,6 @@ export async function track(code, browserRef, providedBrowser = null) {
         await closePage(page);
         if (shouldCloseBrowser) await closeBrowser(browser);
         return null;
-
     } catch (error) {
         log.error("Lỗi:", error.message);
         await closePage(page);
@@ -520,7 +468,6 @@ export async function track(code, browserRef, providedBrowser = null) {
     }
 }
 
-// ====== CHẾ ĐỘ STANDALONE ======
 const isMain = process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1]);
 if (isMain) {
     const trackingNumber = process.argv[2];
