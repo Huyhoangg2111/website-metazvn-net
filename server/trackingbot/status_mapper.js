@@ -34,6 +34,7 @@ const STATUS_RULES = {
     FAMILY: [
         { status: "Ho\u00e0n", exact: ["\u672a\u53d6\u9000\u56de\u7269\u6d41\u4e2d\u5fc3", "\u8ca8\u4ef6\u5df2\u9000\u56de\u7269\u6d41\u4e2d\u5fc3", "\u5373\u5c07\u9000\u56de\u5bc4\u4ef6\u5e97"] },
         { status: "T\u1ed3n", exact: ["\u8a02\u55ae\u6210\u7acb\u672a\u5bc4\u4ef6"] },
+        { status: "t\u1edbi c\u1eeda h\u00e0ng", exact: ["\u8ca8\u4ef6\u914d\u9054\u53d6\u4ef6\u5e97\u8216", "\u8ca8\u4ef6\u914d\u9001\u53d6\u4ef6\u5e97\u8216"] },
         { status: "Th\u00e0nh c\u00f4ng", exact: ["\u5df2\u5b8c\u6210\u53d6\u4ef6"] },
         { status: "\u0110ang giao", exact: ["\u8ca8\u4ef6\u7b49\u5f85\u914d\u9001\u4e2d", "\u8ca8\u4ef6\u9032\u884c\u914d\u9001\u4e2d"] },
         {
