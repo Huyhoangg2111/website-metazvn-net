@@ -19,6 +19,9 @@ test("FamilyMart mapping follows approved table", () => {
     for (const s of ["貨件等待配送中", "貨件進行配送中"])
         expectStatus("FAMILY", s, "Đang giao");
 
+    for (const s of ["貨件配達取件店舖", "貨件配送取件店舖"])
+        expectStatus("FAMILY", s, "tới cửa hàng");
+
     expectStatus("FAMILY", "已完成取件", "Thành công");
 
     for (const s of ["未取退回物流中心", "貨件已退回物流中心", "即將退回寄件店"])
