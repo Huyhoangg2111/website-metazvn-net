@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>ZPage TikTok Business Messaging — Security Overview | META Z VN</title>
-  <meta name="description" content="Security overview for the planned ZPage TikTok Business Messaging API integration."/>
+  <meta name="description" content="Security overview for the ZPage TikTok Business Messaging API integration under review."/>
   <link rel="stylesheet" href="/tiktok-review.css"/>
 </head>
 <body>
@@ -13,26 +13,26 @@
   <section class="hero">
     <span class="status">TIKTOK BUSINESS MESSAGING · SECURITY</span>
     <h1>Security controls for the ZPage integration</h1>
-    <p class="lead">The TikTok connector is designed to reuse ZPage's existing workspace isolation, role-based authorization, encrypted channel credential storage, queued processing and audit/event foundations.</p>
-    <div class="notice"><strong>Review status:</strong> TikTok Business Messaging production access is not represented as active until TikTok grants the required permissions. Webhook verification and production policy values will be implemented against the current TikTok documentation/portal before activation.</div>
+    <p class="lead">The TikTok integration reuses ZPage's workspace isolation, role-based authorization, encrypted channel credential storage, queue foundations and audit/event model. OAuth, token lifecycle, disconnect/revoke and webhook signature verification are implemented as reviewer-ready foundations.</p>
+    <div class="notice"><strong>Review status:</strong> TikTok Business Messaging production access is not represented as active until TikTok grants the required permissions. Production message ingestion and sending remain gated until the exact approved event/message contract and current messaging-policy rules have been validated.</div>
   </section>
 
   <div class="grid">
     <section class="card">
       <h2>Credential protection</h2>
       <ul>
-        <li>OAuth token exchange is server-side.</li>
-        <li>App Secrets are not exposed to browser code.</li>
-        <li>ZPage's current channel credential layer encrypts access/refresh credentials with AES-256-GCM using a dedicated server-side key.</li>
+        <li>OAuth authorization-code exchange is server-side.</li>
+        <li>TikTok Client Secret is not exposed to browser code.</li>
+        <li>Access/refresh credentials are encrypted with AES-256-GCM using a dedicated server-side key before database persistence.</li>
         <li>Raw provider credentials are not displayed to ordinary customer-support agents.</li>
       </ul>
     </section>
     <section class="card">
       <h2>Transport security</h2>
       <ul>
-        <li>Production OAuth and webhook endpoints must be HTTPS.</li>
-        <li>Redirect URI must match the URL configured in TikTok Developer App.</li>
-        <li>Provider API requests are made from the backend to TikTok's official API for Business endpoint.</li>
+        <li>Production OAuth and webhook endpoints must be public HTTPS endpoints.</li>
+        <li>The redirect URI used during token exchange must match the TikTok Developer App configuration.</li>
+        <li>Provider API requests are made by the backend to TikTok API for Business.</li>
       </ul>
     </section>
   </div>
@@ -40,60 +40,74 @@
   <div class="grid">
     <section class="card">
       <h2>Tenant/workspace isolation</h2>
-      <p>Provider accounts, conversations and messages are associated with a ZPage workspace and channel. Server-side authorization is required before a user can read or act on workspace data. The TikTok connector must use the same shared core and must not introduce a provider-specific cross-tenant data path.</p>
+      <p>Provider accounts, conversations and messages are associated with a ZPage workspace and channel. Server-side authorization is required before a user can read or act on workspace data. The TikTok OAuth callback prevents the same application-specific TikTok account ID from being connected to another ZPage workspace under the current data model.</p>
     </section>
     <section class="card">
       <h2>Role-based access</h2>
-      <p>ZPage separates Owner, Admin, Supervisor, Agent and Viewer roles. Customer-support actions are attributed to the authenticated ZPage actor and constrained by workspace/channel access.</p>
+      <p>ZPage separates Owner, Admin, Supervisor, Agent and Viewer roles. TikTok account connect/disconnect is restricted to Owner/Admin in the reviewer implementation. Provider credentials remain server-side.</p>
     </section>
   </div>
 
   <section class="card" style="margin-top:18px">
-    <h2>Webhook security and reliability</h2>
-    <ol>
-      <li>Validate the current TikTok webhook verification/signature contract exactly as documented when production access is granted.</li>
-      <li>Persist the raw event before asynchronous processing where operationally appropriate.</li>
-      <li>Deduplicate webhook retries using stable provider event/message identifiers or a deterministic idempotency key.</li>
-      <li>Acknowledge valid webhook delivery quickly and process heavier work through the queue/worker layer.</li>
-      <li>Route every event to the authorized TikTok Business Account and corresponding ZPage workspace before exposing it to application users.</li>
-      <li>Use official REST reconciliation/recovery logic where needed rather than assuming webhook delivery is exactly once.</li>
-    </ol>
-    <p class="muted">ZPage will not invent or document a proprietary TikTok signature scheme. TikTok's current production documentation is the source of truth.</p>
+    <h2>OAuth state protection</h2>
+    <ul>
+      <li>OAuth <code>state</code> is HMAC-signed and bound to the initiating ZPage user, workspace and membership.</li>
+      <li>The server stores only a hash of the authorization attempt state.</li>
+      <li>The authorization attempt is short-lived and can be consumed only once.</li>
+      <li>The callback re-validates the current authenticated ZPage actor before exchanging the authorization code.</li>
+      <li>Granted scopes are stored from TikTok's token response rather than assuming all requested scopes were granted.</li>
+    </ul>
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>OAuth and token lifecycle</h2>
+    <h2>Token lifecycle</h2>
     <ul>
-      <li>OAuth `state` is bound to the initiating authenticated workspace actor and is single-use.</li>
-      <li>The authorization code is exchanged only by the backend.</li>
-      <li>Access and refresh tokens are encrypted before database persistence.</li>
-      <li>Token expiry is calculated from TikTok response values.</li>
-      <li>Refresh occurs before short-term token expiry and uses locking/idempotent logic to prevent concurrent refresh races.</li>
-      <li>Granted scopes are inspected; ZPage does not assume all requested permissions were granted.</li>
-      <li>Invalid/revoked authorization transitions the channel to a reauthorization/disconnected state instead of silently bypassing permissions.</li>
+      <li>Access-token and refresh-token expiry are derived from values returned by TikTok.</li>
+      <li>Short-term access-token renewal uses the stored refresh token.</li>
+      <li>A Redis distributed lock prevents concurrent processes from refreshing the same channel token at the same time.</li>
+      <li>Refresh failure moves the channel into a warning/expired state instead of silently switching to another credential.</li>
+      <li>Disconnect removes the active encrypted credential and attempts token revocation through TikTok's official revoke endpoint.</li>
     </ul>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Webhook verification</h2>
+    <ol>
+      <li>ZPage reads the raw request body before parsing JSON.</li>
+      <li>The <code>TikTok-Signature</code> timestamp/signature is validated using HMAC-SHA256 and the server-side TikTok Client Secret.</li>
+      <li>A configurable timestamp-skew window is enforced for replay protection.</li>
+      <li>Invalid signatures are rejected.</li>
+      <li>During review mode, a valid signed delivery can be acknowledged without ingesting production message content.</li>
+      <li>If production is enabled before the exact approved Business Messaging event parser is ready, the endpoint fails closed with a retryable error instead of acknowledging and losing messages.</li>
+    </ol>
+    <p class="muted">The exact Business Messaging event fields/routing logic will be implemented and validated against the current contract exposed to the approved/reviewer test app; ZPage does not invent provider payload fields.</p>
   </section>
 
   <div class="grid">
     <section class="card">
       <h2>Logging</h2>
-      <p>Operational logs should contain request IDs, endpoint/result metadata and masked provider identifiers as needed for troubleshooting. App Secrets, access tokens and refresh tokens must not be written to logs.</p>
+      <p>OAuth/webhook diagnostics are designed to contain stages, error codes/request metadata and non-secret identifiers. Review-mode webhook logging uses a payload digest rather than dumping the message body. App Secrets, access tokens and refresh tokens must not be written to logs.</p>
     </section>
     <section class="card">
       <h2>Least privilege</h2>
-      <p>The initial application request is limited to Business Messaging Read and Business Messaging Send. Additional TikTok scopes are requested only when a corresponding production feature requires them.</p>
+      <p>The initial application request is limited to Business Messaging Read and Business Messaging Send. Auto Message Setting and unrelated TikTok permissions are not part of the initial request.</p>
     </section>
   </div>
 
   <section class="card" style="margin-top:18px">
+    <h2>Production infrastructure evidence</h2>
+    <p>Hosting regions, database/Redis/object-storage locations, backup retention, infrastructure administrator access, subprocessors and incident-response ownership are documented from the <strong>actual production deployment</strong> in the TikTok security review. This page does not fabricate those values before production configuration is finalized.</p>
+  </section>
+
+  <section class="card" style="margin-top:18px">
     <h2>Incident and access revocation</h2>
-    <p>When suspicious access, token compromise or permission revocation is detected, the affected channel should be disabled, credentials revoked/rotated where applicable, queued sends stopped, relevant logs preserved for investigation and the affected customer notified according to the incident process.</p>
+    <p>For suspected token compromise or unauthorized access, the intended response is to disable the affected channel, revoke/rotate affected credentials, stop queued sends, preserve necessary security evidence, determine the affected scope and notify affected parties where required by TikTok policy, contract or law.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
     <h2>Security contact</h2>
     <p>Security questions or responsible disclosure related to this integration: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
-    <p class="muted">This page describes implemented ZPage foundations and production requirements. It does not claim ISO 27001, SOC 2, TikTok partnership, or another certification unless separately documented as actually obtained.</p>
+    <p class="muted">This page does not claim ISO 27001, SOC 2, TikTok partnership, or another certification unless separately documented as actually obtained.</p>
   </section>
 </main>
 <footer class="footer"><div class="wrap"><a href="/tiktok-business-messaging.html">Integration overview</a> · <a href="/tiktok-business-messaging-privacy.html">Privacy</a> · <a href="/tiktok-business-messaging-data-deletion.html">Deletion</a></div></footer>
