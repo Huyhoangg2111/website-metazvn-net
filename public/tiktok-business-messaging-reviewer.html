@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>ZPage TikTok Business Messaging — Reviewer Guide | META Z VN</title>
+  <meta name="description" content="Reviewer instructions for the ZPage TikTok Business Messaging API application."/>
+  <link rel="stylesheet" href="/tiktok-review.css"/>
+</head>
+<body>
+<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging.html">← ZPage TikTok integration</a><small>Reviewer guide</small></div></header>
+<main class="wrap">
+  <section class="hero">
+    <span class="status">REVIEWER GUIDE</span>
+    <h1>How to review the ZPage use case</h1>
+    <p class="lead">This guide explains what the reviewer should inspect in ZPage and how the requested TikTok Business Messaging permissions map to visible product functions.</p>
+    <div class="notice"><strong>Credentials:</strong> reviewer login credentials, if required, should be supplied privately through the TikTok Developer Portal/application review process. They are not published on this page.</div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Review steps</h2>
+    <ol class="flow">
+      <li>Open the ZPage reviewer URL supplied in the Developer Portal and sign in with the reviewer account.</li>
+      <li>Open <code>/setup/tiktok</code>. Confirm that the product identifies TikTok Business Messaging as an integration under review and does not falsely claim production approval.</li>
+      <li>Review the requested permissions: Business Messaging Read and Business Messaging Send.</li>
+      <li>Review the displayed OAuth redirect URI and Business Messaging webhook URL planned for the production application.</li>
+      <li>Open the Unified Inbox. If sample TikTok conversations are present, they are labelled as demo/sample data while API approval is pending.</li>
+      <li>Open a conversation and inspect the normal customer-support reply workflow and workspace/staff controls.</li>
+      <li>Review the public privacy, security and deletion pages linked from <code>/setup/tiktok</code> and this site.</li>
+    </ol>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Business Messaging Read</h2>
+      <p><strong>Visible product function:</strong> authorized conversations/messages appear in the ZPage Unified Inbox for the connected business workspace.</p>
+      <p><strong>Why needed:</strong> synchronize eligible customer conversations, retrieve supported message/media content and check capabilities required to present safe reply actions.</p>
+    </section>
+    <section class="card">
+      <h2>Business Messaging Send</h2>
+      <p><strong>Visible product function:</strong> an authorized support agent replies from a conversation in ZPage.</p>
+      <p><strong>Why needed:</strong> send the staff member's reply to the eligible TikTok conversation through the official Business Messaging Send API, after workspace permission and TikTok policy/capability checks.</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Expected production authorization flow</h2>
+    <p class="code">ZPage Owner/Admin → Connect TikTok → TikTok official authorization screen → business grants approved scopes → TikTok redirects with auth_code/state → ZPage backend validates state → server-side token exchange → encrypted credential storage → token scope inspection → channel enabled</p>
+    <p>The production redirect URI must exactly match the redirect URL configured in the TikTok Developer App.</p>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Expected production message flow</h2>
+    <p class="code">Customer DM → TikTok → official Business Messaging webhook/API → ZPage workspace/channel routing → Unified Inbox → authorized support agent → ZPage access/policy/capability checks → TikTok Send API → customer</p>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Safety and compliance boundaries</h2>
+    <ul>
+      <li>ZPage does not provide a generic unsolicited TikTok broadcast/cold-DM tool.</li>
+      <li>Only authorized business/workspace members may access connected channel data.</li>
+      <li>Provider credentials are not shown to ordinary agents.</li>
+      <li>TikTok messaging windows, capabilities and API policy remain authoritative.</li>
+      <li>Automatic-message permissions are not required for the initial read/reply review unless that production feature is explicitly included in the submission.</li>
+    </ul>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Public evidence</h2>
+    <div class="links">
+      <a class="button primary" href="/tiktok-business-messaging.html">Use case</a>
+      <a class="button" href="/tiktok-business-messaging-privacy.html">Privacy</a>
+      <a class="button" href="/tiktok-business-messaging-security.html">Security</a>
+      <a class="button" href="/tiktok-business-messaging-data-deletion.html">Deletion</a>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Reviewer support</h2>
+    <p>If the reviewer needs clarification or a new test account, contact <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
+  </section>
+</main>
+<footer class="footer"><div class="wrap">© 2026 META Z VN · ZPage</div></footer>
+</body>
+</html>
