@@ -13,43 +13,50 @@
   <section class="hero">
     <span class="status">TIKTOK BUSINESS MESSAGING · DATA DELETION</span>
     <h1>Disconnecting TikTok and deleting integration data</h1>
-    <p class="lead">A business that connected its TikTok Business Account to ZPage can disconnect the integration and request deletion of TikTok-derived data associated with its ZPage workspace.</p>
+    <p class="lead">A business that authorizes its TikTok Business Account in ZPage can disconnect the channel and can request deletion of TikTok-derived data associated with its ZPage workspace.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>How to request deletion</h2>
+    <h2>How to disconnect or request deletion</h2>
     <ol>
-      <li>Use the TikTok channel disconnect/delete control in ZPage when available in the production connector.</li>
-      <li>If the account cannot access ZPage, email <a href="mailto:support@metazvn.net">support@metazvn.net</a> from an address that can be verified as authorized for the business/workspace.</li>
-      <li>Include the ZPage workspace/business name and the TikTok Business Account identifier or channel name when available. Do <strong>not</strong> email access tokens, refresh tokens, App Secrets or passwords.</li>
+      <li>A ZPage Owner/Admin can use <strong>Disconnect &amp; revoke token</strong> on the TikTok setup page to disconnect the channel connection.</li>
+      <li>For deletion of stored TikTok-derived conversation/message/media data, or if the business cannot access ZPage, email <a href="mailto:support@metazvn.net">support@metazvn.net</a> from an address that can be verified as authorized for the business/workspace.</li>
+      <li>Include the ZPage workspace/business name and the TikTok Business Account identifier or channel information when available. Do <strong>not</strong> email access tokens, refresh tokens, App Secrets or passwords.</li>
     </ol>
   </section>
 
   <div class="grid">
     <section class="card">
-      <h2>What disconnect does</h2>
+      <h2>What the implemented disconnect does</h2>
       <ul>
-        <li>Stops new TikTok sends and synchronization for the connection.</li>
-        <li>Disables webhook/reconciliation processing for that channel.</li>
-        <li>Removes the active encrypted TikTok credentials from normal operational use.</li>
-        <li>Revokes authorization through TikTok's official revoke flow when applicable and supported by the production integration.</li>
+        <li>Validates that the requester is an Owner/Admin of the correct ZPage workspace.</li>
+        <li>Attempts to revoke the current TikTok access token through TikTok's official revoke endpoint.</li>
+        <li>Removes the active encrypted access/refresh credential from the ZPage channel record.</li>
+        <li>Clears active access-token expiry and marks the channel DISCONNECTED.</li>
+        <li>Prevents the connection from being treated as an active TikTok channel in normal processing.</li>
       </ul>
     </section>
     <section class="card">
-      <h2>What a deletion request covers</h2>
+      <h2>What a deletion request may cover</h2>
       <ul>
         <li>TikTok Business Account connection metadata that is no longer required.</li>
-        <li>TikTok-derived conversations/messages stored for the customer-support service.</li>
+        <li>TikTok-derived conversations/messages stored for the authorized customer-support service.</li>
         <li>Downloaded/cached TikTok media where it is not required to be retained.</li>
-        <li>Raw webhook payloads beyond the configured operational/security retention requirement.</li>
+        <li>Raw webhook/provider payloads beyond the configured operational/security retention requirement.</li>
       </ul>
     </section>
   </div>
 
   <section class="card" style="margin-top:18px">
+    <h2>Disconnect is not the same as historical-data deletion</h2>
+    <p>The connection-level disconnect immediately removes the active provider credential from ZPage. Historical conversation/message/media deletion is a separate data-lifecycle action because a business may disconnect an integration while still having contractual, support, security or legal reasons to retain some historical records for a defined period.</p>
+    <p>ZPage will not continue normal TikTok messaging after the channel is disconnected.</p>
+  </section>
+
+  <section class="card" style="margin-top:18px">
     <h2>Security and legal exceptions</h2>
-    <p>Some minimized audit, security, billing or legal records may need to be retained for a limited period where required for fraud prevention, dispute handling, legal compliance or security investigation. Such records should not be used to continue normal TikTok messaging after the integration is disconnected.</p>
-    <p>Backup copies age out according to the production backup lifecycle rather than being restored into active customer use after deletion.</p>
+    <p>Some minimized audit, security, billing or legal records may need to be retained for a limited period where required for fraud prevention, dispute handling, legal compliance or security investigation. Such records must not be used to reactivate normal TikTok messaging after the integration is disconnected.</p>
+    <p>Backup copies age out according to the actual production backup lifecycle rather than being restored into active customer use after deletion.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
@@ -58,8 +65,8 @@
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>Production readiness requirement</h2>
-    <div class="notice">Before production TikTok onboarding, ZPage must have a tested end-to-end disconnect/deletion workflow and a documented retention schedule covering messages, media, webhook events, security/audit logs and backups. This page intentionally does not promise a numeric deletion/retention SLA that the production system has not yet been configured to enforce.</div>
+    <h2>Retention transparency</h2>
+    <div class="notice">This page intentionally does not promise a numeric deletion/retention SLA until that value is enforced by the production ZPage database, media, logging and backup lifecycle. Where TikTok's security review requires numeric retention values, META Z VN will provide the actual enforced production values rather than an estimate.</div>
   </section>
 
   <section class="card" style="margin-top:18px">
