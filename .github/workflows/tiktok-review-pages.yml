@@ -1,0 +1,39 @@
+name: TikTok Reviewer Pages
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-review-pages:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+      - name: Build site
+        run: npm run build
+      - name: Verify TikTok reviewer artifacts
+        run: |
+          test -f dist/tiktok-business-messaging.html
+          test -f dist/tiktok-business-messaging-privacy.html
+          test -f dist/tiktok-business-messaging-security.html
+          test -f dist/tiktok-business-messaging-data-deletion.html
+          test -f dist/tiktok-business-messaging-reviewer.html
+          test -f dist/tiktok-review.css
+
+          grep -q 'ZPage × TikTok Business Messaging' dist/tiktok-business-messaging.html
+          grep -q 'API ACCESS UNDER REVIEW' dist/tiktok-business-messaging.html
+          grep -q 'Business Messaging Read' dist/tiktok-business-messaging.html
+          grep -q 'Business Messaging Send' dist/tiktok-business-messaging.html
+          grep -q 'does not claim partnership' dist/tiktok-business-messaging.html
+          grep -q 'TikTok-Signature' dist/tiktok-business-messaging-security.html
+          grep -q 'Disconnect &amp; revoke token' dist/tiktok-business-messaging-reviewer.html
+          grep -q 'support@metazvn.net' dist/tiktok-business-messaging-data-deletion.html
