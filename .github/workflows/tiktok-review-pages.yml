@@ -37,3 +37,14 @@ jobs:
           grep -q 'TikTok-Signature' dist/tiktok-business-messaging-security.html
           grep -q 'Disconnect &amp; revoke token' dist/tiktok-business-messaging-reviewer.html
           grep -q 'support@metazvn.net' dist/tiktok-business-messaging-data-deletion.html
+
+          # Guard against wording from the pre-implementation review-mode stub.
+          ! grep -q 'review-mode acknowledgement or approved production parser' dist/tiktok-business-messaging-reviewer.html
+          ! grep -q 'a valid signed delivery can be acknowledged without ingesting production message content' dist/tiktok-business-messaging-security.html
+          ! grep -q 'send supported media when TikTok allows it' dist/tiktok-business-messaging.html
+
+          grep -q 'real TikTok Direct Message payload validation requires reviewer/test permission' dist/tiktok-business-messaging-reviewer.html
+          grep -q 'Delete TikTok active data' dist/tiktok-business-messaging-reviewer.html
+          grep -q 'internal audit tombstone' dist/tiktok-business-messaging-data-deletion.html
+          grep -q 'media sending is disabled' dist/tiktok-business-messaging-data-deletion.html
+          grep -q 'does not download/store TikTok media' dist/tiktok-business-messaging-privacy.html
