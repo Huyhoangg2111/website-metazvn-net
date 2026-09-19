@@ -14,7 +14,7 @@
     <span class="status">TIKTOK BUSINESS MESSAGING · SECURITY</span>
     <h1>Security controls for the ZPage integration</h1>
     <p class="lead">The TikTok integration reuses ZPage's workspace isolation, role-based authorization, encrypted channel credential storage, queue foundations and audit/event model. OAuth, token lifecycle, disconnect/revoke and webhook signature verification are implemented as reviewer-ready foundations.</p>
-    <div class="notice"><strong>Review status:</strong> TikTok Business Messaging production access is not represented as active until TikTok grants the required permissions. Production message ingestion and sending remain gated until the exact approved event/message contract and current messaging-policy rules have been validated.</div>
+    <div class="notice"><strong>Review status:</strong> TikTok Business Messaging production access has not been granted. The signed webhook, conversation-sync and text-reply code paths are implemented and tested with local/CI fixtures; real TikTok responses and Direct Message payloads must be validated when TikTok grants reviewer/test access. This page does not claim live API E2E validation or production approval.</div>
   </section>
 
   <div class="grid">
@@ -24,7 +24,7 @@
         <li>OAuth authorization-code exchange is server-side.</li>
         <li>TikTok Client Secret is not exposed to browser code.</li>
         <li>Access/refresh credentials are encrypted with AES-256-GCM using a dedicated server-side key before database persistence.</li>
-        <li>Raw provider credentials are not displayed to ordinary customer-support agents.</li>
+        <li>Versioned encryption keys support rotation with legacy credential compatibility. Raw provider credentials are not displayed to ordinary customer-support agents.</li>
       </ul>
     </section>
     <section class="card">
@@ -65,7 +65,7 @@
       <li>Access-token and refresh-token expiry are derived from values returned by TikTok.</li>
       <li>Short-term access-token renewal uses the stored refresh token.</li>
       <li>A Redis distributed lock prevents concurrent processes from refreshing the same channel token at the same time.</li>
-      <li>Refresh failure moves the channel into a warning/expired state instead of silently switching to another credential.</li>
+      <li>Refresh-token expiry is checked before renewal; failed/expired credentials require reauthorization instead of silently switching credentials.</li>
       <li>Disconnect removes the active encrypted credential and attempts token revocation through TikTok's official revoke endpoint.</li>
     </ul>
   </section>
@@ -77,16 +77,16 @@
       <li>The <code>TikTok-Signature</code> timestamp/signature is validated using HMAC-SHA256 and the server-side TikTok Client Secret.</li>
       <li>A configurable timestamp-skew window is enforced for replay protection.</li>
       <li>Invalid signatures are rejected.</li>
-      <li>During review mode, a valid signed delivery can be acknowledged without ingesting production message content.</li>
-      <li>If production is enabled before the exact approved Business Messaging event parser is ready, the endpoint fails closed with a retryable error instead of acknowledging and losing messages.</li>
+      <li>Webhook bodies are size-limited; signed events are routed to the connected workspace/channel with an idempotency key and queued for processing.</li>
+      <li>Partial Direct Message events can be reconciled through the authorized Content List API. Unknown or disconnected accounts are acknowledged but ignored.</li>
     </ol>
-    <p class="muted">The exact Business Messaging event fields/routing logic will be implemented and validated against the current contract exposed to the approved/reviewer test app; ZPage does not invent provider payload fields.</p>
+    <p class="muted">These behaviors are implemented and covered by access-independent tests. The exact live Direct Message payload is not yet available without TikTok reviewer/test permission and will be validated when access becomes available.</p>
   </section>
 
   <div class="grid">
     <section class="card">
       <h2>Logging</h2>
-      <p>OAuth/webhook diagnostics are designed to contain stages, error codes/request metadata and non-secret identifiers. Review-mode webhook logging uses a payload digest rather than dumping the message body. App Secrets, access tokens and refresh tokens must not be written to logs.</p>
+      <p>OAuth/webhook diagnostics use stages, error codes and request metadata rather than raw credentials. App Secrets, access tokens and refresh tokens must not be written to logs. Login, OAuth, outbound sends, history sync, disconnect and active-data deletion have Redis rate limits; sensitive browser POST actions enforce same-origin requests.</p>
     </section>
     <section class="card">
       <h2>Least privilege</h2>
