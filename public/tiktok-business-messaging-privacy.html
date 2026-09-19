@@ -13,7 +13,7 @@
   <section class="hero">
     <span class="status">TIKTOK BUSINESS MESSAGING · PRIVACY</span>
     <h1>How ZPage handles TikTok messaging data</h1>
-    <p class="lead">This disclosure applies specifically to the planned ZPage integration with TikTok API for Business — Business Messaging. It supplements META Z VN's general website/product disclosures and is intentionally limited to this integration.</p>
+    <p class="lead">This disclosure applies specifically to the ZPage integration with TikTok API for Business — Business Messaging while the requested permissions are under review. It supplements META Z VN's general website/product disclosures and is intentionally limited to this integration.</p>
   </section>
 
   <div class="grid">
@@ -35,7 +35,7 @@
         <tr><td>TikTok Business Account identifiers and granted scopes</td><td>Connect the correct authorized business/channel and enforce the permissions actually granted.</td></tr>
         <tr><td>Conversation and message identifiers</td><td>Deduplicate, synchronize, display and reply to authorized customer-support conversations.</td></tr>
         <tr><td>Message text/content</td><td>Display the customer's message to authorized support staff and maintain conversation history required by the business.</td></tr>
-        <tr><td>Supported image/video/media data or metadata</td><td>Display/download eligible customer-support attachments and send supported media when TikTok allows it.</td></tr>
+        <tr><td>TikTok media metadata, if supplied</td><td>The current reviewer build does not persist downloaded TikTok media and does not send TikTok media. Media processing will be disclosed and reviewed before it is enabled.</td></tr>
         <tr><td>Participant/account display metadata provided by TikTok</td><td>Identify the conversation in the business workspace.</td></tr>
         <tr><td>Access token and refresh token</td><td>Authenticate official API requests. Credentials are stored encrypted server-side and are not exposed to support agents.</td></tr>
         <tr><td>Request IDs, webhook events, timestamps, errors and security/audit metadata</td><td>Reliability, troubleshooting, security monitoring, idempotency and compliance evidence.</td></tr>
@@ -68,13 +68,13 @@
 
   <section class="card" style="margin-top:18px">
     <h2>Disconnect and deletion</h2>
-    <p>When a business disconnects TikTok or requests deletion, ZPage will stop new TikTok processing for that connection, remove active credentials, and apply the deletion/retention process described in the dedicated <a href="/tiktok-business-messaging-data-deletion.html">TikTok data deletion page</a>.</p>
+    <p>When an Owner/Admin disconnects TikTok, ZPage removes the active credential and attempts provider-token revocation. After disconnect, the Owner/Admin can run the active-data deletion action in ZPage. That action removes channel-scoped TikTok conversations/messages, identities, notes, sync jobs and persisted TikTok webhook events, removes orphan contacts where safe, and purges the TikTok provider identity/profile/scopes/OAuth metadata from the retained audit tombstone. Backup lifecycle remains an infrastructure retention responsibility described separately.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
     <h2>Contact</h2>
     <p>Privacy or data requests for this integration: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
-    <p class="muted">Last reviewed: August 28, 2026. This page does not claim TikTok approval or partnership.</p>
+    <p class="muted">Last reviewed: September 19, 2026. This page does not claim TikTok approval or partnership.</p>
   </section>
 </main>
 <footer class="footer"><div class="wrap"><a href="/tiktok-business-messaging.html">Integration overview</a> · <a href="/tiktok-business-messaging-security.html">Security</a> · <a href="/tiktok-business-messaging-data-deletion.html">Deletion</a></div></footer>

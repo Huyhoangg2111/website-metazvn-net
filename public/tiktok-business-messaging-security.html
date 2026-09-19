@@ -14,7 +14,7 @@
     <span class="status">TIKTOK BUSINESS MESSAGING · SECURITY</span>
     <h1>Security controls for the ZPage integration</h1>
     <p class="lead">The TikTok integration reuses ZPage's workspace isolation, role-based authorization, encrypted channel credential storage, queue foundations and audit/event model. OAuth, token lifecycle, disconnect/revoke and webhook signature verification are implemented as reviewer-ready foundations.</p>
-    <div class="notice"><strong>Review status:</strong> TikTok Business Messaging production access is not represented as active until TikTok grants the required permissions. Production message ingestion and sending remain gated until the exact approved event/message contract and current messaging-policy rules have been validated.</div>
+    <div class="notice"><strong>Review status:</strong> TikTok Business Messaging production access is not represented as active until TikTok grants the required permissions. ZPage has implemented access-independent webhook verification, authorized account/workspace routing, idempotent persistence/queueing, history synchronization and text-reply foundations. Exact live Direct Message payloads and live API responses are not represented as already validated; they will be checked immediately when reviewer/test or approved access is available.</div>
   </section>
 
   <div class="grid">
@@ -77,20 +77,20 @@
       <li>The <code>TikTok-Signature</code> timestamp/signature is validated using HMAC-SHA256 and the server-side TikTok Client Secret.</li>
       <li>A configurable timestamp-skew window is enforced for replay protection.</li>
       <li>Invalid signatures are rejected.</li>
-      <li>During review mode, a valid signed delivery can be acknowledged without ingesting production message content.</li>
-      <li>If production is enabled before the exact approved Business Messaging event parser is ready, the endpoint fails closed with a retryable error instead of acknowledging and losing messages.</li>
+      <li>Verified events are routed to the authorized TikTok Business Account/workspace, persisted idempotently and handed to BullMQ for asynchronous processing.</li>
+      <li>Unknown or disconnected Business Accounts are acknowledged but ignored. If a verified Direct Message event identifies a conversation without carrying a complete message object, ZPage can reconcile that conversation through Business Messaging Content List.</li>
     </ol>
-    <p class="muted">The exact Business Messaging event fields/routing logic will be implemented and validated against the current contract exposed to the approved/reviewer test app; ZPage does not invent provider payload fields.</p>
+    <p class="muted">Because Business Messaging permission has not yet been granted, the exact live Direct Message fields and live API responses are not represented as already validated. Current routing/reconciliation assumptions must be corrected if the real reviewer/test contract differs.</p>
   </section>
 
   <div class="grid">
     <section class="card">
       <h2>Logging</h2>
-      <p>OAuth/webhook diagnostics are designed to contain stages, error codes/request metadata and non-secret identifiers. Review-mode webhook logging uses a payload digest rather than dumping the message body. App Secrets, access tokens and refresh tokens must not be written to logs.</p>
+      <p>OAuth/webhook diagnostics use stages, error codes, non-secret identifiers and sanitized error messages. App Secrets, access tokens and refresh tokens must not be written to operational logs. Verified webhook records stored for processing are subject to the application's configured retention and deletion controls.</p>
     </section>
     <section class="card">
       <h2>Least privilege</h2>
-      <p>The initial application request is limited to Business Messaging Read and Business Messaging Send. Auto Message Setting and unrelated TikTok permissions are not part of the initial request.</p>
+      <p>The initial application request is limited to Business Messaging Read and Business Messaging Send. The current reviewer build sends text replies only; TikTok media sending/download persistence and Auto Message Setting are not enabled in the initial request.</p>
     </section>
   </div>
 
