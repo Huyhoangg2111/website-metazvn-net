@@ -163,16 +163,31 @@ jobs:
           "${SUDO[@]}" tar -czf "$BACKUP_DIR/before-${RELEASE_SHA}.tgz" "${FILES[@]}"
           "${SUDO[@]}" chmod 600 "$BACKUP_DIR/before-${RELEASE_SHA}.tgz"
 
+          # Extract new content outside the repository, then install each file while
+          # preserving the owner/group/mode of the production copy it replaces.
+          staging="/tmp/metaz-review-pages-${RELEASE_SHA}"
+          rm -rf "$staging"
+          mkdir -p "$staging"
+          tar -xzf "$ARCHIVE" -C "$staging"
+
           rollback() {
             echo 'Reviewer-page deploy failed; restoring previous five public files.' >&2
             cd "$APP_DIR"
             "${SUDO[@]}" tar -xzf "$BACKUP_DIR/before-${RELEASE_SHA}.tgz" -C "$APP_DIR" || true
             "${SUDO[@]}" docker compose build metaz-web || true
             "${SUDO[@]}" docker compose up -d metaz-web || true
+            rm -rf "$staging" || true
           }
           trap rollback ERR
 
-          "${SUDO[@]}" tar -xzf "$ARCHIVE" -C "$APP_DIR"
+          for file in "${FILES[@]}"; do
+            owner="$(stat -c '%u' "$APP_DIR/$file")"
+            group="$(stat -c '%g' "$APP_DIR/$file")"
+            mode="$(stat -c '%a' "$APP_DIR/$file")"
+            "${SUDO[@]}" install -o "$owner" -g "$group" -m "$mode" "$staging/$file" "$APP_DIR/$file"
+          done
+          rm -rf "$staging"
+
           "${SUDO[@]}" docker compose config -q
           "${SUDO[@]}" docker compose build metaz-web
           "${SUDO[@]}" docker compose up -d metaz-web
