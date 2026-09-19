@@ -18,6 +18,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Validate deployment shell
+        run: bash -n scripts/deploy-tiktok-review-pages.sh
       - name: Build site
         run: npm run build
       - name: Verify TikTok reviewer artifacts
