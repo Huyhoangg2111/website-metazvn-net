@@ -20,7 +20,7 @@
     <h2>How to disconnect or request deletion</h2>
     <ol>
       <li>A ZPage Owner/Admin can use <strong>Disconnect &amp; revoke token</strong> on the TikTok setup page to disconnect the channel connection.</li>
-      <li>For deletion of stored TikTok-derived conversation/message/media data, or if the business cannot access ZPage, email <a href="mailto:support@metazvn.net">support@metazvn.net</a> from an address that can be verified as authorized for the business/workspace.</li>
+      <li>After disconnect, Owner/Admin can choose <strong>Delete TikTok active data</strong> on the same setup page and confirm by typing <code>DELETE</code>. If the business cannot access ZPage or needs assistance with infrastructure backup handling, email <a href="mailto:support@metazvn.net">support@metazvn.net</a> from an address that can be verified as authorized for the business/workspace.</li>
       <li>Include the ZPage workspace/business name and the TikTok Business Account identifier or channel information when available. Do <strong>not</strong> email access tokens, refresh tokens, App Secrets or passwords.</li>
     </ol>
   </section>
@@ -39,9 +39,9 @@
     <section class="card">
       <h2>What a deletion request may cover</h2>
       <ul>
-        <li>TikTok Business Account connection metadata that is no longer required.</li>
+        <li>TikTok Business Account identifier, display profile, granted scopes and OAuth metadata that are no longer required; only an internal audit tombstone is retained.</li>
         <li>TikTok-derived conversations/messages stored for the authorized customer-support service.</li>
-        <li>Downloaded/cached TikTok media where it is not required to be retained.</li>
+        <li>Downloaded TikTok media is not persisted by the initial reviewer build; media sending is disabled.</li>
         <li>Raw webhook/provider payloads beyond the configured operational/security retention requirement.</li>
       </ul>
     </section>
@@ -49,14 +49,14 @@
 
   <section class="card" style="margin-top:18px">
     <h2>Disconnect is not the same as historical-data deletion</h2>
-    <p>The connection-level disconnect immediately removes the active provider credential from ZPage. Historical conversation/message/media deletion is a separate data-lifecycle action because a business may disconnect an integration while still having contractual, support, security or legal reasons to retain some historical records for a defined period.</p>
+    <p>Disconnect removes the active credential but does not itself delete historical messages. The separate Owner/Admin active-data deletion action removes channel-scoped conversations/messages, contact identities, channel notes, sync jobs and stored TikTok webhook events; contacts that become orphaned are removed. It purges TikTok provider identity/profile/scope/OAuth metadata from the disconnected channel record and retains a minimized internal deletion audit tombstone.</p>
     <p>ZPage will not continue normal TikTok messaging after the channel is disconnected.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
     <h2>Security and legal exceptions</h2>
     <p>Some minimized audit, security, billing or legal records may need to be retained for a limited period where required for fraud prevention, dispute handling, legal compliance or security investigation. Such records must not be used to reactivate normal TikTok messaging after the integration is disconnected.</p>
-    <p>Backup copies age out according to the actual production backup lifecycle rather than being restored into active customer use after deletion.</p>
+    <p>Application-level deletion does not delete infrastructure backup copies. Backup expiry, handling of restores after deletion and any applicable legal exceptions depend on the actual production backup policy, which must be finalized and documented before making numeric retention claims.</p>
   </section>
 
   <section class="card" style="margin-top:18px">

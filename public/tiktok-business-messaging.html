@@ -53,9 +53,9 @@
       <section class="card">
         <h2>Initial permissions requested</h2>
         <h3>Business Messaging Read</h3>
-        <p>Used to display authorized conversations/messages, retrieve supported inbound media and check conversation/account capabilities.</p>
+        <p>Used to display authorized conversations/messages and check conversation/account capabilities. The initial reviewer build does not download or persist TikTok media.</p>
         <h3>Business Messaging Send</h3>
-        <p>Used only to let an authorized staff member reply to an eligible customer conversation and send supported media when TikTok allows it.</p>
+        <p>Used only to let an authorized staff member send a text reply to an eligible customer conversation. TikTok media sending remains disabled in this initial review.</p>
         <p class="muted"><strong>Auto Message Setting</strong> will only be requested if/when ZPage ships the corresponding production UI for TikTok welcome messages, suggested questions or chat prompts.</p>
       </section>
       <section class="card">
@@ -74,7 +74,7 @@
     <section class="card" style="margin-top:18px">
       <h2>Technical data flow</h2>
       <p class="code">TikTok Business Account → official OAuth authorization → ZPage encrypted credential storage → TikTok Business Messaging webhook/API → workspace-scoped conversation store → authorized support agent → ZPage policy/access check → TikTok Send API → customer</p>
-      <p>The production implementation uses TikTok API for Business v1.3 endpoints under <code>https://business-api.tiktok.com/open_api/v1.3</code>. TikTok's current Developer Portal documentation is the source of truth for endpoint contracts, permissions and policy limits.</p>
+      <p>The source implementation uses TikTok API for Business v1.3 endpoints under <code>https://business-api.tiktok.com/open_api/v1.3</code>. TikTok's current Developer Portal documentation is the source of truth for endpoint contracts, permissions and policy limits.</p>
     </section>
 
     <div class="grid">
@@ -83,7 +83,7 @@
         <ul>
           <li>Authorized TikTok Business Account identifiers and granted scopes.</li>
           <li>Conversation/message identifiers and timestamps.</li>
-          <li>Message content and supported media required for the customer-support workflow.</li>
+          <li>Eligible message text and inbound attachment metadata when supplied by TikTok; downloaded TikTok media is not currently persisted.</li>
           <li>Encrypted OAuth access/refresh credentials.</li>
           <li>Operational request IDs, webhook events, delivery/read state when provided, errors and security/audit metadata.</li>
         </ul>
