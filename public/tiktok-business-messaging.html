@@ -4,7 +4,7 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>ZPage — TikTok Business Messaging Integration | META Z VN</title>
-  <meta name="description" content="Reviewer-facing description of ZPage's planned TikTok Business Messaging API integration, requested permissions, data flow and user controls."/>
+  <meta name="description" content="Reviewer-facing description of ZPage's implemented TikTok Business Messaging integration under permission review, requested permissions, data flow and user controls."/>
   <link rel="stylesheet" href="/tiktok-review.css"/>
 </head>
 <body>
@@ -14,7 +14,7 @@
       <span class="status">API ACCESS UNDER REVIEW · NOT PRODUCTION ACTIVE</span>
       <h1>ZPage × TikTok Business Messaging</h1>
       <p class="lead">ZPage is an omnichannel customer-support workspace developed by META Z VN. Businesses explicitly authorize their own TikTok Business Accounts through TikTok's official authorization flow, then assigned staff use ZPage to handle eligible customer conversations from a controlled workspace.</p>
-      <div class="notice"><strong>Important:</strong> This page describes the intended official integration. ZPage does not claim that TikTok Business Messaging access has already been approved. Demo data may be shown to reviewers and is clearly identified as demo/sample data.</div>
+      <div class="notice"><strong>Important:</strong> ZPage has implemented the reviewer-ready integration foundations described here, but does not claim that TikTok Business Messaging access has already been approved or live-validated. Exact live Direct Message payloads and API responses will be validated as soon as TikTok provides reviewer/test or approved access. Demo data may be shown to reviewers and is clearly identified as demo/sample data.</div>
       <div class="links">
         <a class="button primary" href="/tiktok-business-messaging-privacy.html">Privacy</a>
         <a class="button" href="/tiktok-business-messaging-security.html">Security</a>
@@ -53,9 +53,9 @@
       <section class="card">
         <h2>Initial permissions requested</h2>
         <h3>Business Messaging Read</h3>
-        <p>Used to display authorized conversations/messages, retrieve supported inbound media and check conversation/account capabilities.</p>
+        <p>Used to display and synchronize authorized conversations/messages and evaluate the conversation/account information needed for customer support. TikTok media download/persistence is not enabled in the current reviewer build.</p>
         <h3>Business Messaging Send</h3>
-        <p>Used only to let an authorized staff member reply to an eligible customer conversation and send supported media when TikTok allows it.</p>
+        <p>Used only to let an authorized staff member send a text reply to an eligible customer conversation in the current reviewer build. TikTok media sending remains disabled until media upload/download and capability enforcement are implemented and validated.</p>
         <p class="muted"><strong>Auto Message Setting</strong> will only be requested if/when ZPage ships the corresponding production UI for TikTok welcome messages, suggested questions or chat prompts.</p>
       </section>
       <section class="card">
@@ -83,7 +83,7 @@
         <ul>
           <li>Authorized TikTok Business Account identifiers and granted scopes.</li>
           <li>Conversation/message identifiers and timestamps.</li>
-          <li>Message content and supported media required for the customer-support workflow.</li>
+          <li>Message text/content required for the customer-support workflow. Media persistence is not enabled in the current TikTok connector.</li>
           <li>Encrypted OAuth access/refresh credentials.</li>
           <li>Operational request IDs, webhook events, delivery/read state when provided, errors and security/audit metadata.</li>
         </ul>
