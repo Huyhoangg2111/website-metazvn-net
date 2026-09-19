@@ -26,7 +26,8 @@
       <li>Review the OAuth redirect URI and Business Messaging webhook URL displayed by ZPage.</li>
       <li>If TikTok has enabled review/test authorization for this Developer App, select <strong>Authorize TikTok Business Account</strong> and complete TikTok's official account-holder authorization flow.</li>
       <li>After callback, inspect the TikTok channel row. ZPage displays the application-specific account ID, granted scopes, token expiry and connection status; raw tokens are not displayed.</li>
-      <li>If appropriate, test <strong>Disconnect &amp; revoke token</strong> to verify connection offboarding.</li>
+      <li>After TikTok grants reviewer/test Read access, choose <strong>Sync conversation history</strong> and inspect the resulting job status and authorized Unified Inbox messages. With Send access, reply with text to an eligible customer conversation and verify the TikTok-side message.</li>
+      <li>If appropriate, test <strong>Disconnect &amp; revoke token</strong> and then <strong>Delete TikTok active data</strong> (confirm <code>DELETE</code>) to verify the deleted-channel audit tombstone.</li>
       <li>Review the public privacy, security and deletion pages linked from <code>/setup/tiktok</code> and this page.</li>
       <li>If sample conversations are provided only to demonstrate Unified Inbox UI, they are explicitly treated as sample/demo data and are not represented as a real TikTok API response.</li>
     </ol>
@@ -36,7 +37,7 @@
     <section class="card">
       <h2>Business Messaging Read</h2>
       <p><strong>Product function:</strong> authorized TikTok conversations/messages will appear in the connected business's ZPage Unified Inbox after production/test access allows the exact message contract to be validated.</p>
-      <p><strong>Why needed:</strong> retrieve eligible customer conversations/message content, supported inbound media and conversation/account capabilities needed for customer support.</p>
+      <p><strong>Why needed:</strong> retrieve eligible customer conversations/message content and conversation/account capabilities needed for customer support. TikTok media download/persistence is not enabled in this initial build.</p>
     </section>
     <section class="card">
       <h2>Business Messaging Send</h2>
@@ -53,12 +54,12 @@
 
   <section class="card" style="margin-top:18px">
     <h2>Webhook security</h2>
-    <p class="code">TikTok signed webhook → raw-body verification → TikTok-Signature HMAC-SHA256 check → timestamp/replay check → review-mode acknowledgement or approved production parser</p>
-    <p>Invalid signatures are rejected. Production message ingestion remains fail-closed until the exact Business Messaging event schema and account/workspace routing are validated against the approved/test application.</p>
+    <p class="code">TikTok signed webhook → raw-body verification → TikTok-Signature HMAC-SHA256 check → timestamp/replay check → workspace/channel routing → deduplicated BullMQ event → message normalization or authorized Content List reconciliation</p>
+    <p>Invalid signatures are rejected and disconnected/unknown accounts are ignored. The implemented contract is CI-tested; real TikTok Direct Message payload validation requires reviewer/test permission and is performed after access is granted, not required before requesting it.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>Expected production message flow after approval</h2>
+    <h2>Message flow once reviewer/test access is granted</h2>
     <p class="code">Customer DM → TikTok Business Messaging → verified ZPage webhook/API synchronization → authorized workspace/channel → Unified Inbox → authorized support agent → ZPage access/capability/messaging-policy check → TikTok Send API → customer</p>
   </section>
 
