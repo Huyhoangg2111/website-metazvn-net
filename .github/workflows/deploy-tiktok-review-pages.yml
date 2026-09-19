@@ -1,0 +1,232 @@
+name: Deploy TikTok Reviewer Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_deploy:
+        description: "Confirm deployment of only the TikTok reviewer pages to META Z production"
+        required: true
+        type: boolean
+        default: false
+      require_public_https:
+        description: "Fail unless all reviewer pages are reachable over public HTTPS"
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: metaz-tiktok-review-pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ inputs.confirm_deploy }}
+    runs-on: ubuntu-latest
+    environment: metaz-production
+    env:
+      VPS_HOST: ${{ secrets.METAZ_VPS_HOST }}
+      VPS_USER: ${{ secrets.METAZ_VPS_USER }}
+      VPS_PORT: ${{ vars.METAZ_VPS_PORT }}
+    steps:
+      - name: Checkout selected reviewer-page commit
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Validate deployment credentials
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.METAZ_VPS_SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.METAZ_VPS_KNOWN_HOSTS }}
+        run: |
+          set -Eeuo pipefail
+          : "${VPS_PORT:=22}"
+          test -n "$VPS_HOST" || { echo 'Missing METAZ_VPS_HOST'; exit 1; }
+          test -n "$VPS_USER" || { echo 'Missing METAZ_VPS_USER'; exit 1; }
+          test -n "$SSH_PRIVATE_KEY" || { echo 'Missing METAZ_VPS_SSH_KEY'; exit 1; }
+          test -n "$SSH_KNOWN_HOSTS" || { echo 'Missing METAZ_VPS_KNOWN_HOSTS'; exit 1; }
+          [[ "$VPS_PORT" =~ ^[0-9]+$ ]] || { echo 'METAZ_VPS_PORT must be numeric'; exit 1; }
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          umask 077
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/metaz_reviewer_pages
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/metaz_reviewer_pages ~/.ssh/known_hosts
+          ssh-keygen -y -f ~/.ssh/metaz_reviewer_pages >/dev/null
+
+          known_host_query="$VPS_HOST"
+          if [[ "$VPS_PORT" != "22" ]]; then
+            known_host_query="[$VPS_HOST]:$VPS_PORT"
+          fi
+          ssh-keygen -F "$known_host_query" -f ~/.ssh/known_hosts >/dev/null || {
+            echo "Pinned known_hosts does not contain $known_host_query." >&2
+            exit 1
+          }
+
+      - name: Build narrow reviewer-page archive
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          files=(
+            public/tiktok-business-messaging.html
+            public/tiktok-business-messaging-privacy.html
+            public/tiktok-business-messaging-security.html
+            public/tiktok-business-messaging-data-deletion.html
+            public/tiktok-business-messaging-reviewer.html
+          )
+          for file in "${files[@]}"; do
+            test -f "$file"
+          done
+          tar -czf /tmp/metaz-tiktok-review-pages.tgz "${files[@]}"
+          chmod 600 /tmp/metaz-tiktok-review-pages.tgz
+          tar -tzf /tmp/metaz-tiktok-review-pages.tgz | sort | tee /tmp/archive-files.txt
+          test "$(wc -l < /tmp/archive-files.txt)" -eq 5
+
+      - name: Upload reviewer-page archive
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          : "${VPS_PORT:=22}"
+          SSH_OPTS=(
+            -i "$HOME/.ssh/metaz_reviewer_pages"
+            -p "$VPS_PORT"
+            -o BatchMode=yes
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts"
+          )
+          SCP_OPTS=(
+            -i "$HOME/.ssh/metaz_reviewer_pages"
+            -P "$VPS_PORT"
+            -o BatchMode=yes
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts"
+          )
+          ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" 'umask 077; mkdir -p /tmp/metaz-review-pages-upload; chmod 700 /tmp/metaz-review-pages-upload'
+          scp "${SCP_OPTS[@]}" /tmp/metaz-tiktok-review-pages.tgz "$VPS_USER@$VPS_HOST:/tmp/metaz-review-pages-upload/pages-${GITHUB_SHA}.tgz"
+          ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "chmod 600 '/tmp/metaz-review-pages-upload/pages-${GITHUB_SHA}.tgz'"
+
+      - name: Deploy only reviewer pages with rollback
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          : "${VPS_PORT:=22}"
+          SSH_OPTS=(
+            -i "$HOME/.ssh/metaz_reviewer_pages"
+            -p "$VPS_PORT"
+            -o BatchMode=yes
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$HOME/.ssh/known_hosts"
+            -o ServerAliveInterval=20
+          )
+          ssh "${SSH_OPTS[@]}" "$VPS_USER@$VPS_HOST" "RELEASE_SHA='$GITHUB_SHA' bash -s" <<'REMOTE'
+          set -Eeuo pipefail
+
+          if [[ "$(id -u)" -eq 0 ]]; then
+            SUDO=()
+          else
+            sudo -n true
+            SUDO=(sudo -n)
+          fi
+
+          APP_DIR=/opt/metaz-web
+          ARCHIVE="/tmp/metaz-review-pages-upload/pages-${RELEASE_SHA}.tgz"
+          BACKUP_DIR="/opt/backups/metaz/tiktok-review-pages/${RELEASE_SHA}"
+          FILES=(
+            public/tiktok-business-messaging.html
+            public/tiktok-business-messaging-privacy.html
+            public/tiktok-business-messaging-security.html
+            public/tiktok-business-messaging-data-deletion.html
+            public/tiktok-business-messaging-reviewer.html
+          )
+          trap 'rm -f "$ARCHIVE"' EXIT
+
+          test -d "$APP_DIR"
+          test -f "$APP_DIR/docker-compose.yml"
+          test -f "$APP_DIR/.env"
+          for file in "${FILES[@]}"; do
+            test -f "$APP_DIR/$file"
+          done
+
+          archive_listing="$(tar -tzf "$ARCHIVE" | sort)"
+          expected_listing="$(printf '%s\n' "${FILES[@]}" | sort)"
+          [[ "$archive_listing" == "$expected_listing" ]] || {
+            echo 'Reviewer-page archive contains unexpected paths.' >&2
+            exit 1
+          }
+
+          "${SUDO[@]}" mkdir -p "$BACKUP_DIR"
+          cd "$APP_DIR"
+          "${SUDO[@]}" tar -czf "$BACKUP_DIR/before-${RELEASE_SHA}.tgz" "${FILES[@]}"
+          "${SUDO[@]}" chmod 600 "$BACKUP_DIR/before-${RELEASE_SHA}.tgz"
+
+          rollback() {
+            echo 'Reviewer-page deploy failed; restoring previous five public files.' >&2
+            cd "$APP_DIR"
+            "${SUDO[@]}" tar -xzf "$BACKUP_DIR/before-${RELEASE_SHA}.tgz" -C "$APP_DIR" || true
+            "${SUDO[@]}" docker compose build metaz-web || true
+            "${SUDO[@]}" docker compose up -d metaz-web || true
+          }
+          trap rollback ERR
+
+          "${SUDO[@]}" tar -xzf "$ARCHIVE" -C "$APP_DIR"
+          "${SUDO[@]}" docker compose config -q
+          "${SUDO[@]}" docker compose build metaz-web
+          "${SUDO[@]}" docker compose up -d metaz-web
+
+          for i in $(seq 1 45); do
+            if curl -fsS --max-time 5 http://127.0.0.1/healthz | grep -Fq '"ok":true'; then
+              break
+            fi
+            if [[ "$i" -eq 45 ]]; then
+              "${SUDO[@]}" docker compose ps
+              "${SUDO[@]}" docker compose logs --tail=120 metaz-web
+              false
+            fi
+            sleep 2
+          done
+
+          for page in \
+            tiktok-business-messaging.html \
+            tiktok-business-messaging-privacy.html \
+            tiktok-business-messaging-security.html \
+            tiktok-business-messaging-data-deletion.html \
+            tiktok-business-messaging-reviewer.html
+          do
+            curl -fsS --max-time 5 "http://127.0.0.1/$page" >/dev/null
+          done
+
+          trap - ERR
+          echo "TikTok reviewer pages deployed from release $RELEASE_SHA"
+          REMOTE
+
+      - name: Verify public HTTPS reviewer pages
+        if: ${{ inputs.require_public_https }}
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          urls=(
+            'https://www.metazvn.net/tiktok-business-messaging.html'
+            'https://www.metazvn.net/tiktok-business-messaging-privacy.html'
+            'https://www.metazvn.net/tiktok-business-messaging-security.html'
+            'https://www.metazvn.net/tiktok-business-messaging-data-deletion.html'
+            'https://www.metazvn.net/tiktok-business-messaging-reviewer.html'
+          )
+          for url in "${urls[@]}"; do
+            echo "Checking $url"
+            curl -A 'META-Z-TikTok-Reviewer-Deploy/1.0' -fsS --max-time 15 "$url" > /tmp/page.html
+            grep -q 'ZPage' /tmp/page.html
+          done
+
+          curl -fsS --max-time 15 'https://www.metazvn.net/tiktok-business-messaging.html' | grep -q 'media sending remains disabled'
+          curl -fsS --max-time 15 'https://www.metazvn.net/tiktok-business-messaging-security.html' | grep -q 'persisted idempotently'
+          curl -fsS --max-time 15 'https://www.metazvn.net/tiktok-business-messaging-reviewer.html' | grep -q 'Delete TikTok active data'
+
+      - name: Remove temporary SSH material
+        if: always()
+        shell: bash
+        run: |
+          rm -f ~/.ssh/metaz_reviewer_pages /tmp/metaz-tiktok-review-pages.tgz /tmp/archive-files.txt /tmp/page.html
