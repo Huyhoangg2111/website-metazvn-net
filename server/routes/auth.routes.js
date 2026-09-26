@@ -19,7 +19,7 @@ const googleClient = GOOGLE_CLIENT_ID && GOOGLE_CLIENT_ID !== 'YOUR_GOOGLE_CLIEN
 async function getPermissionsForUser(user) {
   if (user.role === 'super_admin') {
     const products = await db.all('SELECT code FROM products');
-    return [...products.map(p => p.code), 'TRACKING'];
+    return products.map(p => p.code);
   }
 
   const perms = await db.all(`
@@ -28,9 +28,7 @@ async function getPermissionsForUser(user) {
     WHERE up.user_id = ?
   `, [user.id]);
 
-  const permissions = perms.map(p => p.code);
-  if (user.access_tracking === 1) permissions.push('TRACKING');
-  return permissions;
+  return perms.map(p => p.code);
 }
 
 /**

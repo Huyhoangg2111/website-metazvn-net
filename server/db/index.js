@@ -83,7 +83,6 @@ export async function initDb() {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       email TEXT UNIQUE NOT NULL,
       role TEXT DEFAULT 'manager', -- 'super_admin' or 'manager'
-      access_tracking INTEGER DEFAULT 0,
       created_at INTEGER DEFAULT (strftime('%s', 'now'))
     )
   `);
@@ -168,31 +167,12 @@ export async function initDb() {
     // Ignore
   }
   
-  // Ensure access_tracking column exists (migration for existing databases)
-  try {
-    await run("ALTER TABLE users ADD COLUMN access_tracking INTEGER DEFAULT 0");
-    console.log('[Database Migration] Added access_tracking column to users table.');
-  } catch (err) {
-    // Column already exists, ignore
-  }
-
-  // Migrate existing Tracking permissions if TRACKING product exists
-  try {
-    const trackingProduct = await get("SELECT id FROM products WHERE code = 'TRACKING'");
-    if (trackingProduct) {
-      const trackingProdId = trackingProduct.id;
-      const usersWithTracking = await all("SELECT user_id FROM user_permissions WHERE product_id = ?", [trackingProdId]);
-      for (const row of usersWithTracking) {
-        await run("UPDATE users SET access_tracking = 1 WHERE id = ?", [row.user_id]);
-        console.log(`[Database Migration] Migrated access_tracking=1 for user ID: ${row.user_id}`);
-      }
-      // Clean up tracking from user_permissions and products table
-      await run("DELETE FROM user_permissions WHERE product_id = ?", [trackingProdId]);
-      await run("DELETE FROM products WHERE id = ?", [trackingProdId]);
-      console.log('[Database Migration] Cleaned up legacy TRACKING product and permissions.');
-    }
-  } catch (err) {
-    console.error('[Database Migration Error] Failed migrating tracking permissions:', err.message);
+  // Remove the retired application's legacy permission from existing databases.
+  await run("DELETE FROM user_permissions WHERE product_id IN (SELECT id FROM products WHERE code = 'TRACKING')");
+  await run("DELETE FROM products WHERE code = 'TRACKING'");
+  const userColumns = await all('PRAGMA table_info(users)');
+  if (userColumns.some(column => column.name === 'access_tracking')) {
+    await run('ALTER TABLE users DROP COLUMN access_tracking');
   }
 
   // Seed first product: Auto Inbox FB (EAIF) if none exists
@@ -208,11 +188,10 @@ export async function initDb() {
     const cleanEmail = masterEmail.trim().toLowerCase();
     const existingUser = await get('SELECT id FROM users WHERE email = ?', [cleanEmail]);
     if (!existingUser) {
-      await run('INSERT INTO users (email, role, access_tracking) VALUES (?, ?, ?)', [cleanEmail, 'super_admin', 1]);
+      await run('INSERT INTO users (email, role) VALUES (?, ?)', [cleanEmail, 'super_admin']);
       console.log(`[Database] Seeded master super_admin: ${cleanEmail}`);
     } else {
-      // Ensure role is super_admin and has access_tracking enabled
-      await run('UPDATE users SET role = ?, access_tracking = 1 WHERE email = ?', ['super_admin', cleanEmail]);
+      await run('UPDATE users SET role = ? WHERE email = ?', ['super_admin', cleanEmail]);
     }
   }
 

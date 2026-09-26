@@ -278,9 +278,6 @@ function renderManagers(managers) {
       if (item.products && item.products.length > 0) {
         allowed.push(...item.products.map(p => p.name));
       }
-      if (item.access_tracking === 1) {
-        allowed.push('Tra cứu đơn hàng (TrackingBot)');
-      }
       if (allowed.length > 0) {
         tdProducts.textContent = allowed.join(', ');
       } else {
@@ -333,7 +330,6 @@ async function handleManagerFormSubmit() {
 
   const checkedProductBoxes = document.querySelectorAll('input[name="manager-product"]:checked');
   const productIds = Array.from(checkedProductBoxes).map(box => parseInt(box.value));
-  const accessTracking = document.getElementById('manager-access-tracking').checked ? 1 : 0;
 
   submitBtn.disabled = true;
   submitBtn.textContent = 'Đang xử lý...';
@@ -343,8 +339,7 @@ async function handleManagerFormSubmit() {
       const res = await apiCall('/api/admin/users/update-permissions', 'POST', {
         user_id: parseInt(userId),
         role,
-        product_ids: productIds,
-        access_tracking: accessTracking
+        product_ids: productIds
       });
       if (res.success) {
         cancelManagerEdit();
@@ -354,8 +349,7 @@ async function handleManagerFormSubmit() {
       const res = await apiCall('/api/admin/users/create', 'POST', {
         email,
         role,
-        product_ids: productIds,
-        access_tracking: accessTracking
+        product_ids: productIds
       });
       if (res.success) {
         resetManagerForm();
@@ -390,10 +384,6 @@ function startEditManager(manager) {
     box.checked = isGranted;
   });
 
-  const trackingCheckbox = document.getElementById('manager-access-tracking');
-  if (trackingCheckbox) {
-    trackingCheckbox.checked = manager.access_tracking === 1;
-  }
 }
 
 function cancelManagerEdit() {
@@ -417,16 +407,10 @@ function resetManagerForm() {
   const checkBoxes = document.querySelectorAll('input[name="manager-product"]');
   checkBoxes.forEach(box => box.checked = false);
 
-  const trackingCheckbox = document.getElementById('manager-access-tracking');
-  if (trackingCheckbox) {
-    trackingCheckbox.checked = false;
-  }
 }
 
 function toggleProductsGroup(role) {
   const group = document.getElementById('manager-products-group');
-  const trackingGroup = document.getElementById('manager-tracking-group');
-  const trackingCheckbox = document.getElementById('manager-access-tracking');
 
   if (role === 'super_admin') {
     if (group) group.style.opacity = '0.5';
@@ -436,18 +420,11 @@ function toggleProductsGroup(role) {
       box.disabled = true;
     });
 
-    if (trackingGroup) trackingGroup.style.opacity = '0.5';
-    if (trackingCheckbox) {
-      trackingCheckbox.checked = false;
-      trackingCheckbox.disabled = true;
-    }
   } else {
     if (group) group.style.opacity = '1';
     const checkBoxes = document.querySelectorAll('input[name="manager-product"]');
     checkBoxes.forEach(box => box.disabled = false);
 
-    if (trackingGroup) trackingGroup.style.opacity = '1';
-    if (trackingCheckbox) trackingCheckbox.disabled = false;
   }
 }
 

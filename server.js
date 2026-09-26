@@ -3,8 +3,6 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import path from 'path';
-import http from 'http';
-import { Server as SocketIOServer } from 'socket.io';
 import { fileURLToPath } from 'url';
 import db from './server/db/index.js';
 import jwt from 'jsonwebtoken';
@@ -17,7 +15,6 @@ import licenseRoutes from './server/routes/license.routes.js';
 import keysRoutes from './server/routes/admin/keys.routes.js';
 import productsRoutes from './server/routes/admin/products.routes.js';
 import usersRoutes from './server/routes/admin/users.routes.js';
-import initTrackingRoutes from './server/routes/admin/tracking.routes.js';
 
 const JWT_SECRET = process.env.JWT_SECRET;
 if (!JWT_SECRET) {
@@ -29,7 +26,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const server = http.createServer(app);
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || '')
   .split(',')
   .map(origin => origin.trim())
@@ -44,17 +40,6 @@ function isAllowedOrigin(origin) {
   return allowedOrigins.includes(origin);
 }
 
-const io = new SocketIOServer(server, {
-  path: '/trackingbot/socket.io',
-  cors: {
-    origin(origin, callback) {
-      if (isAllowedOrigin(origin)) return callback(null, true);
-      return callback(new Error('Socket.IO CORS origin denied'));
-    },
-    methods: ['GET', 'POST'],
-    credentials: true
-  }
-});
 const PORT = process.env.PORT || 3000;
 
 let trustProxyValue = 1;
@@ -110,13 +95,19 @@ app.get(['/admin-permissions', '/admin-permissions.html'], superAdminHtmlAuthGat
   res.sendFile(path.join(__dirname, 'dist', 'admin-permissions.html'));
 });
 
-app.get(['/tracking', '/tracking.html'], trackingHtmlAuthGate, (req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'tracking.html'));
-});
-
 app.get(['/download', '/download.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'download.html'));
 });
+
+for (const [route, file] of [
+  ['/platform-access', 'platform-access.html'],
+  ['/privacy', 'privacy.html'],
+  ['/data-deletion', 'data-deletion.html']
+]) {
+  app.get(route, (_req, res) => {
+    res.sendFile(path.join(__dirname, 'dist', file));
+  });
+}
 
 // Serve built static files
 app.use(express.static(path.join(__dirname, 'dist')));
@@ -144,7 +135,6 @@ app.use('/api/license', licenseRoutes);
 app.use('/api/admin', keysRoutes);
 app.use('/api/admin/products', productsRoutes);
 app.use('/api/admin/users', usersRoutes);
-app.use('/api/admin/tracking', initTrackingRoutes(io));
 
 app.get('/healthz', async (req, res) => {
   try {
@@ -181,24 +171,12 @@ function superAdminHtmlAuthGate(req, res, next) {
   });
 }
 
-function trackingHtmlAuthGate(req, res, next) {
-  adminHtmlAuthGate(req, res, () => {
-    if (req.user.role === 'super_admin' || (req.user.permissions && req.user.permissions.includes('TRACKING'))) {
-      return next();
-    }
-    return res.status(403).send('Forbidden: Bạn không có quyền truy cập trang tra cứu.');
-  });
-}
-
-// Serve index.html as fallback for frontend SPA routing
-app.get('*', (req, res) => {
-  res.sendFile(path.join(__dirname, 'dist', 'index.html'));
-});
+app.use((_req, res) => res.status(404).send('Not found'));
 
 // Initialize DB and Listen
 db.initDb()
   .then(() => {
-    server.listen(PORT, () => {
+    app.listen(PORT, () => {
       console.log(`[META Z] Web & License Server running at: http://localhost:${PORT}`);
     });
   })

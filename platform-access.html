@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf9f6" />
+    <meta
+      name="description"
+      content="Mục đích sử dụng API Facebook/Meta, Google và TikTok trong từng sản phẩm META Z VN. Tài liệu công khai cho người dùng và đơn vị xét duyệt."
+    />
+    <title>Tích hợp nền tảng & mục đích sử dụng API — META Z VN</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/platform-review.css" />
+    <script type="module" src="/site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Chuyển tới nội dung</a>
+    <header class="site-header" id="siteHeader">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label="META Z VN — Trang chủ"
+          ><img class="brand-image" src="/logo.png" alt="" aria-hidden="true" />
+          <span class="brand-name"
+            >META Z<small>SOFTWARE SYSTEMS</small></span
+          ></a
+        ><button
+          class="menu-toggle"
+          id="mobileToggle"
+          type="button"
+          aria-controls="siteNav"
+          aria-expanded="false"
+          aria-label="Mở menu"
+        >
+          <span></span><span></span>
+        </button>
+        <nav class="site-nav" id="siteNav" aria-label="Điều hướng chính">
+          <a href="/#he-thong">Hệ thống</a><a href="/#san-pham">Sản phẩm</a
+          ><a href="/platform-access" aria-current="page">Tích hợp nền tảng</a
+          ><a href="/privacy">Quyền riêng tư</a>
+        </nav>
+        <div class="header-actions">
+          <a class="text-action" href="/?login=1&next=/admin">Đăng nhập</a
+          ><a
+            class="button button-primary button-small"
+            href="mailto:support@metazvn.net"
+            >Liên hệ ↗</a
+          >
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section class="document-hero">
+        <div class="shell">
+          <p class="section-label">TÀI LIỆU CÔNG KHAI / TÍCH HỢP</p>
+          <h1>Mỗi API, một mục đích rõ ràng.</h1>
+          <p>
+            Bản đồ tích hợp của META Z VN: sản phẩm nào kết nối nền tảng nào,
+            dùng dữ liệu để làm gì và trạng thái hiện tại.
+          </p>
+          <div class="review-overview">
+            <a href="#facebook"
+              ><img src="/brands/facebook.png" alt="Logo Facebook" /><span>01 / META</span><strong>Facebook</strong
+              ><small>Pages · Messenger · CAPI</small><b>↗</b></a
+            >
+            <a href="#google"
+              ><span class="review-google-logo"><img src="/brands/google-g.png" alt="Logo Google" /></span><span>02 / GOOGLE</span><strong>Google</strong
+              ><small>Sign-In · Sheets</small><b>↗</b></a
+            >
+            <a href="#messaging"
+              ><img src="/brands/tiktok.png" alt="Logo TikTok" /><span>03 / TIKTOK</span><strong>TikTok</strong
+              ><small>Ads · Events · Messaging</small><b>↗</b></a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="access-map-section" aria-labelledby="access-map-title">
+        <div class="shell">
+          <div class="access-map-heading"><div><span class="section-label">TỔNG QUAN / QUYỀN THEO SẢN PHẨM</span><h2 id="access-map-title">Bản đồ truy cập</h2></div><p>Trạng thái dưới đây mô tả tích hợp trong mã nguồn và cấu hình sản phẩm, không thay thế màn hình cấp quyền chính thức của nền tảng.</p></div>
+          <div class="access-map" role="list">
+            <a class="access-map-row" href="#facebook" role="listitem"><span class="access-map-product">ZPage</span><span class="access-map-platform"><img src="/brands/facebook.png" alt="" /> Facebook</span><span class="access-map-purpose">Pages, Messenger, bình luận</span><span class="access-map-status">Đã phát triển*</span><b>↗</b></a>
+            <a class="access-map-row" href="#google" role="listitem"><span class="access-map-product">Website / AOI</span><span class="access-map-platform"><span class="map-google"><img src="/brands/google-g.png" alt="" /></span> Google</span><span class="access-map-purpose">Xác thực quản trị</span><span class="access-map-status">Đang sử dụng</span><b>↗</b></a>
+            <a class="access-map-row" href="#google" role="listitem"><span class="access-map-product">TikTokSaleBot / AOI</span><span class="access-map-platform"><span class="map-google"><img src="/brands/google-g.png" alt="" /></span> Google Sheets</span><span class="access-map-purpose">Bảng tính được cấu hình</span><span class="access-map-status">Theo cấu hình</span><b>↗</b></a>
+            <a class="access-map-row" href="#ads" role="listitem"><span class="access-map-product">TikTokSaleBot</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Dữ liệu hiệu quả Ads</span><span class="access-map-status">Theo tài khoản</span><b>↗</b></a>
+            <a class="access-map-row" href="#events" role="listitem"><span class="access-map-product">AOI</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Events API cho chuyển đổi đủ điều kiện</span><span class="access-map-status">Theo cấu hình</span><b>↗</b></a>
+            <a class="access-map-row" href="#events" role="listitem"><span class="access-map-product">AOI</span><span class="access-map-platform"><img src="/brands/facebook.png" alt="" /> Meta / Facebook</span><span class="access-map-purpose">Conversions API cho chuyển đổi đủ điều kiện</span><span class="access-map-status">Theo cấu hình</span><b>↗</b></a>
+            <a class="access-map-row" href="#messaging" role="listitem"><span class="access-map-product">ZPage</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Business Messaging</span><span class="access-map-status pending">Đang xin xét duyệt</span><b>↗</b></a>
+          </div>
+          <p class="access-map-footnote">* Connector Facebook đã được phát triển; quyền truy cập thực tế phụ thuộc Meta App Review và quyền của từng người trên Trang.</p>
+        </div>
+      </section>
+      <div class="shell document-main document-layout">
+        <nav class="document-nav" aria-label="Mục lục">
+          <strong>NỘI DUNG</strong><a href="#nguyen-tac">Nguyên tắc kết nối</a
+          ><a href="#facebook">ZPage / Facebook</a
+          ><a href="#messaging">ZPage / TikTok Messaging</a
+          ><a href="#google">Google Sign-In & Sheets</a
+          ><a href="#ads">TikTokSaleBot / Ads</a
+          ><a href="#events">AOI / Events & CAPI</a
+          ><a href="#khac">Các sản phẩm khác</a
+          ><a href="#lien-he">Liên hệ & tài liệu</a>
+        </nav>
+        <div class="document-content">
+          <section id="nguyen-tac">
+            <h2>Nguyên tắc kết nối</h2>
+            <p>
+              Quyền truy cập được yêu cầu cho một chức năng cụ thể và chỉ sử
+              dụng trong phạm vi tài khoản, doanh nghiệp hoặc workspace đã được
+              chủ thể có thẩm quyền cho phép. Mỗi sản phẩm có cấu hình, người
+              dùng và dữ liệu riêng; quyền của sản phẩm này không tự động cấp
+              cho sản phẩm khác.
+            </p>
+            <p>
+              Người dùng cần tham khảo màn hình cấp quyền chính thức của nền
+              tảng để biết chính xác các scope được cấp tại thời điểm kết nối.
+              Phạm vi và trạng thái của từng tích hợp có thể thay đổi khi sản
+              phẩm được triển khai hoặc nền tảng xét duyệt.
+            </p>
+          </section>
+          <section id="facebook">
+            <h2>ZPage · Facebook Pages & Messenger</h2>
+            <div class="access-item">
+              <div>
+                <h3>Quản lý hội thoại trên Trang được ủy quyền</h3>
+                <span class="status-label">CONNECTOR ĐÃ PHÁT TRIỂN</span>
+              </div>
+              <p>
+                Owner/Admin của doanh nghiệp chọn Facebook Pages cho workspace
+                qua Meta OAuth. Nhân viên liên kết tài khoản Facebook của chính
+                mình và cần được doanh nghiệp cấp quyền phù hợp trên từng Trang.
+                ZPage nhận webhook, hiển thị tin nhắn Messenger và bình luận
+                Trang, rồi cho nhân viên đủ quyền trả lời trong không gian làm
+                việc của doanh nghiệp.
+              </p>
+              <p>
+                Cấu hình connector hiện yêu cầu
+                <code>pages_show_list</code> để tìm Trang được chọn,
+                <code>pages_messaging</code> cho hội thoại Messenger,
+                <code>pages_manage_metadata</code> để đăng ký webhook,
+                <code>pages_read_engagement</code> cho hoạt động trên Trang và
+                <code>business_management</code> để tìm Trang thuộc Business
+                Portfolio. Phạm vi được cấp và cấp độ truy cập thực tế phụ thuộc
+                Meta App Review, chế độ ứng dụng và quyền của từng người trên
+                Trang.
+              </p>
+              <p>
+                Credential được mã hóa trong ZPage. Ngắt kết nối trong ZPage
+                dừng dùng credential tại ứng dụng; doanh nghiệp cần thu hồi
+                Business Integration hoặc quyền Trang riêng trong Facebook nếu
+                muốn chấm dứt quyền ở phía Meta. Có thể gửi yêu cầu xóa dữ liệu
+                lịch sử qua kênh hỗ trợ.
+              </p>
+            </div>
+            <div class="document-callout">
+              Connector Facebook thuộc sản phẩm ZPage. Website metazvn.net cung
+              cấp hồ sơ nhận diện và thông tin hỗ trợ; việc cấp quyền diễn ra
+              trong luồng Meta OAuth của ZPage. Xem
+              <a href="/privacy">quyền riêng tư</a> và
+              <a href="/data-deletion">yêu cầu xóa dữ liệu</a>.
+            </div>
+          </section>
+          <section id="messaging">
+            <h2>ZPage · TikTok Business Messaging</h2>
+            <div class="access-list">
+              <article class="access-item">
+                <div>
+                  <h3>Đọc và trả lời hội thoại khách hàng</h3>
+                  <span class="status-label">ĐANG XIN XÉT DUYỆT</span>
+                </div>
+                <p>
+                  Doanh nghiệp kết nối chính TikTok Business Account của mình
+                  qua luồng ủy quyền chính thức. ZPage dự kiến dùng quyền
+                  <strong>Business Messaging Read</strong> để hiển thị hội thoại
+                  đủ điều kiện cho nhân viên được phân quyền, và
+                  <strong>Business Messaging Send</strong> để họ trả lời khách
+                  hàng theo giới hạn của TikTok.
+                </p>
+                <p>
+                  Đây là mô tả tích hợp dự kiến, không phải tuyên bố TikTok đã
+                  chấp thuận quyền truy cập hoặc chức năng đang hoạt động trong
+                  môi trường production.
+                </p>
+                <a href="/tiktok-business-messaging.html"
+                  >Tổng quan tích hợp ZPage ↗</a
+                >
+              </article>
+            </div>
+            <div class="document-callout">
+              Hồ sơ cho đơn vị xét duyệt gồm
+              <a href="/tiktok-business-messaging-reviewer.html"
+                >hướng dẫn review</a
+              >,
+              <a href="/tiktok-business-messaging-privacy.html"
+                >quyền riêng tư</a
+              >,
+              <a href="/tiktok-business-messaging-security.html">bảo mật</a> và
+              <a href="/tiktok-business-messaging-data-deletion.html"
+                >xóa dữ liệu</a
+              >.
+            </div>
+          </section>
+          <section id="google">
+            <h2>Google · xác thực và Google Sheets</h2>
+            <div class="access-list">
+              <article class="access-item">
+                <div>
+                  <h3>Google Sign-In cho quản trị website</h3>
+                  <span class="status-label">ĐANG SỬ DỤNG</span>
+                </div>
+                <p>
+                  Quản trị viên đăng nhập bằng Google. Máy chủ xác minh ID token
+                  và email đã xác minh, sau đó chỉ cho phép tài khoản được META
+                  Z VN cấp vai trò truy cập hệ thống quản lý sản phẩm và bản
+                  quyền. Luồng đăng nhập này không xin quyền đọc Google Drive
+                  hoặc Google Sheets của người đăng nhập.
+                </p>
+                <p>
+                  AOI có luồng đăng nhập Google riêng cho người dùng quản trị
+                  của sản phẩm, với các phạm vi danh tính cơ bản
+                  <code>openid</code>, <code>email</code> và
+                  <code>profile</code>.
+                </p>
+              </article>
+              <article class="access-item">
+                <div>
+                  <h3>Google Sheets cho dữ liệu vận hành</h3>
+                  <span class="status-label">THEO CẤU HÌNH SẢN PHẨM</span>
+                </div>
+                <p>
+                  TikTokSaleBot đọc các bảng tính được chia sẻ với tài khoản
+                  dịch vụ để lấy doanh số, cấu hình tài khoản quảng cáo và quy
+                  tắc cảnh báo. AOI có thể đọc bảng tính được cấu hình làm nguồn
+                  đối soát giao hàng/đơn hàng. Các luồng đọc dùng phạm vi
+                  <code>spreadsheets.readonly</code>; những tác vụ TikTokSaleBot
+                  thực sự ghi vào bảng tính dùng phạm vi
+                  <code>spreadsheets</code> theo tính năng được bật.
+                </p>
+                <p>
+                  Quyền Google Sheets của tài khoản dịch vụ thuộc cấu hình các
+                  sản phẩm đó, tách khỏi Google Sign-In trên website này.
+                </p>
+              </article>
+            </div>
+          </section>
+          <section id="ads">
+            <h2>TikTokSaleBot · dữ liệu quảng cáo</h2>
+            <div class="access-item">
+              <div>
+                <h3>Báo cáo và cảnh báo TikTok Ads</h3>
+                <span class="status-label">THEO CẤU HÌNH TÀI KHOẢN</span>
+              </div>
+              <p>
+                TikTokSaleBot tổng hợp dữ liệu hiệu quả quảng cáo của tài khoản
+                được cấp quyền với dữ liệu bán hàng do đội ngũ cấu hình, sau đó
+                gửi báo cáo và cảnh báo qua Telegram. Mục đích là theo dõi chi
+                tiêu, hiệu quả và tình trạng chiến dịch; dữ liệu quảng cáo không
+                phục vụ việc nhắn tin khách hàng của ZPage.
+              </p>
+              <p>
+                Quyền và trường dữ liệu cụ thể phụ thuộc cấu hình tài khoản
+                quảng cáo và quyền được nền tảng cấp tại thời điểm sử dụng.
+              </p>
+            </div>
+          </section>
+          <section id="events">
+            <h2>AOI · sự kiện chuyển đổi</h2>
+            <div class="access-item">
+              <div>
+                <h3>TikTok Events API & Meta Conversions API</h3>
+                <span class="status-label">TÍCH HỢP SỰ KIỆN</span>
+              </div>
+              <p>
+                AOI xử lý dữ liệu đơn hàng từ quy trình kinh doanh được kết nối
+                và gửi các sự kiện chuyển đổi đủ điều kiện đến TikTok Events API
+                hoặc Meta Conversions API theo cấu hình của khách hàng. Sự kiện
+                đặt đơn được phân biệt với sự kiện mua hàng hoàn tất; không coi
+                một đơn mới tạo là giao dịch đã thanh toán.
+              </p>
+              <p>
+                Mục đích của tích hợp là đo lường chuyển đổi quảng cáo. Dữ liệu
+                và sự kiện gửi đi được xác định bởi cấu hình và trạng thái thực
+                tế của đơn hàng.
+              </p>
+            </div>
+          </section>
+          <section id="khac">
+            <h2>Các sản phẩm khác</h2>
+            <p>
+              <strong>TikMind</strong> hỗ trợ nghiên cứu nội dung video ngắn;
+              khả năng sử dụng API hoặc nguồn dữ liệu của nền tảng phụ thuộc
+              phiên bản được triển khai. <strong>MetaZTool</strong> là nhóm tiện
+              ích vận hành, không đại diện cho một quyền API chung của toàn bộ
+              META Z VN.
+            </p>
+          </section>
+          <section id="lien-he">
+            <h2>Tài liệu và liên hệ</h2>
+            <p>
+              Để xác minh một ứng dụng, quyền yêu cầu, phạm vi xử lý dữ liệu
+              hoặc nhận tài khoản kiểm thử dành cho quá trình review, vui lòng
+              liên hệ
+              <a href="mailto:support@metazvn.net">support@metazvn.net</a>.
+            </p>
+            <p>
+              Xem thêm <a href="/privacy">quyền riêng tư của website</a> và
+              <a href="/data-deletion">quy trình yêu cầu xóa dữ liệu</a>. Với
+              TikTok Business Messaging của ZPage, tài liệu chuyên biệt được
+              liên kết ở phần ZPage phía trên.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-main">
+        <div>
+          <a class="footer-brand" href="/">META Z<span>·</span>VN</a>
+          <p>Software systems for digital operations.</p>
+        </div>
+        <div>
+          <strong>Thông tin</strong><a href="/">Trang chủ</a
+          ><a href="/#san-pham">Sản phẩm</a><a href="/download">Thư viện tải</a>
+        </div>
+        <div>
+          <strong>Chính sách</strong><a href="/privacy">Quyền riêng tư</a
+          ><a href="/data-deletion">Xóa dữ liệu</a
+          ><a href="/tiktok-business-messaging.html">Hồ sơ ZPage</a>
+        </div>
+        <div>
+          <strong>Liên hệ</strong
+          ><a href="mailto:support@metazvn.net">support@metazvn.net</a>
+        </div>
+      </div>
+      <div class="shell footer-bottom">
+        <span>© 2026 META Z VN</span><span>www.metazvn.net</span
+        ><a href="#main">Lên đầu trang ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

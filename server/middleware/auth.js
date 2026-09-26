@@ -24,7 +24,7 @@ export async function authMiddleware(req, res, next) {
     if (!user) {
       return res.status(403).json({ success: false, error: 'Forbidden: Admin user no longer authorized' });
     }
-    req.user = { id: user.id, email: user.email, role: user.role, access_tracking: user.access_tracking };
+    req.user = { id: user.id, email: user.email, role: user.role };
     next();
   } catch (error) {
     return res.status(401).json({ success: false, error: 'Unauthorized: Invalid or expired token' });
@@ -39,24 +39,6 @@ export function requireSuperAdmin(req, res, next) {
     return res.status(403).json({ success: false, error: 'Forbidden: Super Admin access required' });
   }
   next();
-}
-
-/**
- * Require tracking permission. Must be used after authMiddleware.
- */
-export async function requireTrackingAccess(req, res, next) {
-  if (req.user.role === 'super_admin') {
-    return next();
-  }
-  try {
-    const user = await db.get('SELECT access_tracking FROM users WHERE id = ?', [req.user.id]);
-    if (user && user.access_tracking === 1) {
-      return next();
-    }
-    return res.status(403).json({ success: false, error: 'Forbidden: Bạn không có quyền truy cập hệ thống tra cứu' });
-  } catch (error) {
-    return res.status(500).json({ success: false, error: error.message });
-  }
 }
 
 /**

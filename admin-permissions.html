@@ -3,10 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>META Z — Phân Quyền Hệ Thống</title>
+  <title>Phân quyền hệ thống — META Z VN</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css" />
   <!-- Google Identity Services (OAuth Google) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -428,6 +429,7 @@
 
     .notice-banner .notice-icon { font-size: 18px; flex-shrink: 0; }
   </style>
+  <link rel="stylesheet" href="/admin-refresh.css" />
 </head>
 <body class="admin-body">
 
@@ -435,8 +437,8 @@
   <header class="header" id="header" style="background: rgba(9, 5, 20, 0.75); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-card);">
     <div class="header-inner">
       <a href="/" class="header-logo">
-        <img src="/logo.png" alt="META Z Logo" style="width: 32px; height: 32px; border-radius: 8px;" />
-        <span>META Z</span>
+        <img class="admin-brand-image" src="/logo.png" alt="" aria-hidden="true" />
+        <span>META Z <small>/ WORKSPACE</small></span>
       </a>
 
       <div class="header-actions" id="user-profile-header" style="display: none;">
@@ -454,9 +456,9 @@
   <div class="auth-overlay" id="auth-panel">
     <div class="auth-card">
       <div style="display: flex; justify-content: center; margin-bottom: 24px;">
-        <img src="/logo.png" alt="META Z Logo" style="width: 50px; height: 50px; border-radius: 12px;" />
+        <img class="admin-brand-image auth-brand" src="/logo.png" alt="" aria-hidden="true" />
       </div>
-      <h2 class="auth-title">META Z — Phân Quyền</h2>
+      <h2 class="auth-title">META Z / Access</h2>
       <p class="auth-desc">Đăng nhập bằng tài khoản <strong>Super Admin</strong> để truy cập trang quản lý phân quyền hệ thống.</p>
       
       <div class="google-btn-wrapper">
@@ -515,17 +517,6 @@
               <!-- Dynamically populated products -->
             </div>
             <small style="color: var(--text-muted); font-size: 10.5px; display: block; margin-top: 4px;">Chỉ áp dụng với vai trò Manager. Super Admin mặc định có tất cả các quyền.</small>
-          </div>
-
-          <div class="form-group" id="manager-tracking-group">
-            <label>Quyền hệ thống khác</label>
-            <div class="checkbox-group" style="max-height: none;">
-              <label class="checkbox-item">
-                <input type="checkbox" id="manager-access-tracking" />
-                <span>Tra cứu đơn hàng (TrackingBot)</span>
-              </label>
-            </div>
-            <small style="color: var(--text-muted); font-size: 10.5px; display: block; margin-top: 4px;">Cho phép Manager truy cập và vận hành hệ thống Tra cứu đơn hàng.</small>
           </div>
 
           <div style="display: flex; gap: 8px;">

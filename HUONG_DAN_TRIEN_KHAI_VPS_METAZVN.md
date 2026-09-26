@@ -7,7 +7,7 @@ Mục tiêu: chạy dự án bằng Docker trên VPS và trỏ domain `metazvn.n
 Khuyến nghị:
 
 - Ubuntu 22.04 hoặc 24.04.
-- RAM tối thiểu 2 GB, khuyến nghị 4 GB nếu dùng TrackingBot/Chromium.
+- RAM tối thiểu 2 GB.
 - Có quyền SSH root hoặc user sudo.
 - Port cần mở: `80`, `443`. Nếu chỉ dùng Cloudflare proxy vào port 80 thì vẫn nên mở `80`.
 
@@ -143,12 +143,11 @@ Ví dụ nếu VPS IP là `172.235.254.120`:
 www  A    172.235.254.120    Proxied
 ```
 
-Không cần tạo DNS riêng cho admin/tracking vì website dùng path:
+Không cần tạo DNS riêng cho các trang quản trị vì website dùng path:
 
 ```text
 https://metazvn.net/admin
 https://metazvn.net/admin-permissions
-https://metazvn.net/tracking
 ```
 
 ## 6. Cloudflare SSL/TLS
@@ -211,28 +210,7 @@ Kiểm tra luồng:
 6. Thêm email Google của manager/admin khác nếu cần.
 7. Đăng nhập thử bằng email Google chưa cấp quyền: chỉ được ở trang chủ, không dùng được chức năng.
 
-## 9. TrackingBot credentials
-
-Nếu dùng TrackingBot:
-
-1. Đăng nhập bằng tài khoản có quyền tracking.
-2. Vào `/tracking`.
-3. Upload Google service account credentials JSON qua UI.
-4. File sẽ nằm trong:
-
-```text
-/opt/metaz-web/data/trackingbot/credentials.json
-```
-
-Bảo vệ thư mục data:
-
-```bash
-chmod -R go-rwx /opt/metaz-web/data
-```
-
-Không gửi file credentials này cho người khác.
-
-## 10. Backup dữ liệu
+## 9. Backup dữ liệu
 
 SQLite database nằm trong:
 
@@ -259,7 +237,7 @@ Thêm:
 0 2 * * * mkdir -p /opt/backups/metaz/$(date +\%F) && cp /opt/metaz-web/data/database.db* /opt/backups/metaz/$(date +\%F)/
 ```
 
-## 11. Update phiên bản mới
+## 10. Update phiên bản mới
 
 Nếu dùng Git:
 
@@ -277,7 +255,7 @@ mkdir -p /opt/backups/metaz/pre-update-$(date +%F-%H%M)
 cp /opt/metaz-web/data/database.db* /opt/backups/metaz/pre-update-$(date +%F-%H%M)/
 ```
 
-## 12. Troubleshooting
+## 11. Troubleshooting
 
 ### Website không mở được
 
@@ -319,17 +297,7 @@ Kiểm tra:
 - `ALLOWED_ORIGINS` đúng domain.
 - Cloudflare/Nginx không đổi host sai.
 
-### TrackingBot lỗi Chromium
-
-Kiểm tra log:
-
-```bash
-docker compose logs -f metaz-web
-```
-
-Nếu VPS RAM thấp, tăng RAM/swap hoặc giảm số luồng TrackingBot trong UI.
-
-## 13. Checklist trước khi công khai
+## 12. Checklist trước khi công khai
 
 - [ ] DNS `@` và `www` trỏ đúng IP VPS.
 - [ ] Cloudflare proxy bật.
@@ -340,4 +308,3 @@ Nếu VPS RAM thấp, tăng RAM/swap hoặc giảm số luồng TrackingBot tron
 - [ ] Đăng nhập bằng master admin OK.
 - [ ] Email chưa cấp quyền không dùng được chức năng.
 - [ ] Backup database đã có.
-- [ ] `data/trackingbot/credentials.json` được bảo vệ nếu dùng TrackingBot.

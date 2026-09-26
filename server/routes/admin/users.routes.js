@@ -13,7 +13,7 @@ router.use(authMiddleware, adminApiLimiter);
  */
 router.get('/', requireSuperAdmin, async (req, res) => {
   try {
-    const users = await db.all('SELECT id, email, role, access_tracking, created_at FROM users ORDER BY id DESC');
+    const users = await db.all('SELECT id, email, role, created_at FROM users ORDER BY id DESC');
     const usersWithPermissions = await Promise.all(users.map(async (u) => {
       const perms = await db.all(`
         SELECT p.id, p.name
@@ -35,19 +35,18 @@ router.get('/', requireSuperAdmin, async (req, res) => {
  * Body: { email, role, product_ids: number[] }
  */
 router.post('/create', requireSuperAdmin, async (req, res) => {
-  const { email, role, product_ids, access_tracking } = req.body;
+  const { email, role, product_ids } = req.body;
   if (!email) {
     return res.status(400).json({ success: false, error: 'Thiếu email Google' });
   }
 
   const cleanEmail = email.trim().toLowerCase();
   const validRole = ['super_admin', 'manager'].includes(role) ? role : 'manager';
-  const validAccessTracking = access_tracking === 1 || access_tracking === true ? 1 : 0;
 
   try {
     const result = await db.run(
-      'INSERT INTO users (email, role, access_tracking) VALUES (?, ?, ?)',
-      [cleanEmail, validRole, validAccessTracking]
+      'INSERT INTO users (email, role) VALUES (?, ?)',
+      [cleanEmail, validRole]
     );
     const userId = result.id;
 
@@ -61,7 +60,7 @@ router.post('/create', requireSuperAdmin, async (req, res) => {
         }
       }
     }
-    logRequestAudit(req, 'CREATE_USER', 'users', userId.toString(), { email: cleanEmail, role: validRole, access_tracking: validAccessTracking, product_ids });
+    logRequestAudit(req, 'CREATE_USER', 'users', userId.toString(), { email: cleanEmail, role: validRole, product_ids });
     res.json({ success: true, message: 'Đã thêm tài khoản phân quyền thành công!' });
   } catch (error) {
     if (error.message && error.message.includes('UNIQUE')) {
@@ -77,14 +76,13 @@ router.post('/create', requireSuperAdmin, async (req, res) => {
  * Body: { user_id, role, product_ids: number[] }
  */
 router.post('/update-permissions', requireSuperAdmin, async (req, res) => {
-  const { user_id, role, product_ids, access_tracking } = req.body;
+  const { user_id, role, product_ids } = req.body;
   if (!user_id || !role) {
     return res.status(400).json({ success: false, error: 'Thiếu user_id hoặc role' });
   }
 
   const validRole = ['super_admin', 'manager'].includes(role) ? role : 'manager';
   const uid = parseInt(user_id);
-  const validAccessTracking = access_tracking === 1 || access_tracking === true ? 1 : 0;
 
   if (isNaN(uid)) {
     return res.status(400).json({ success: false, error: 'user_id không hợp lệ' });
@@ -96,7 +94,7 @@ router.post('/update-permissions', requireSuperAdmin, async (req, res) => {
   }
 
   try {
-    await db.run('UPDATE users SET role = ?, access_tracking = ? WHERE id = ?', [validRole, validAccessTracking, uid]);
+    await db.run('UPDATE users SET role = ? WHERE id = ?', [validRole, uid]);
     await db.run('DELETE FROM user_permissions WHERE user_id = ?', [uid]);
 
     if (validRole === 'manager' && Array.isArray(product_ids) && product_ids.length > 0) {
@@ -109,7 +107,7 @@ router.post('/update-permissions', requireSuperAdmin, async (req, res) => {
         }
       }
     }
-    logRequestAudit(req, 'UPDATE_USER_PERMISSIONS', 'users', uid.toString(), { role: validRole, access_tracking: validAccessTracking, product_ids });
+    logRequestAudit(req, 'UPDATE_USER_PERMISSIONS', 'users', uid.toString(), { role: validRole, product_ids });
     res.json({ success: true, message: 'Đã cập nhật quyền hạn thành công!' });
   } catch (error) {
     res.status(500).json({ success: false, error: error.message });

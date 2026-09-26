@@ -10,20 +10,17 @@ services:
       NODE_ENV: production
       PORT: 80
       DATABASE_PATH: /app/data/database.db
-      TRACKING_DATA_DIR: /app/data/trackingbot
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://metazvn.net,https://www.metazvn.net}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?GOOGLE_CLIENT_ID is required}
       JWT_SECRET: ${JWT_SECRET:?JWT_SECRET is required}
       MASTER_ADMIN_EMAIL: ${MASTER_ADMIN_EMAIL:?MASTER_ADMIN_EMAIL is required}
       TRUST_PROXY: ${TRUST_PROXY:-1}
-      PUPPETEER_EXECUTABLE_PATH: /usr/bin/chromium
       TZ: Asia/Ho_Chi_Minh
     volumes:
       - ./data:/app/data
     restart: unless-stopped
     mem_limit: 1600m
     memswap_limit: 2200m
-    shm_size: "512mb"
     security_opt:
       - no-new-privileges:true
     logging:

@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>META Z — Quản lý Key Bản Quyền</title>
+  <title>Quản lý bản quyền — META Z VN</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css" />
   <!-- Google Identity Services (OAuth Google) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
@@ -587,6 +588,7 @@
       accent-color: var(--accent-purple);
     }
   </style>
+  <link rel="stylesheet" href="/admin-refresh.css" />
 </head>
 <body class="admin-body">
 
@@ -594,8 +596,8 @@
   <header class="header" id="header" style="background: rgba(9, 5, 20, 0.75); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border-card);">
     <div class="header-inner">
       <a href="/" class="header-logo">
-        <img src="/logo.png" alt="META Z Logo" style="width: 32px; height: 32px; border-radius: 8px;" />
-        <span>META Z</span>
+        <img class="admin-brand-image" src="/logo.png" alt="" aria-hidden="true" />
+        <span>META Z <small>/ WORKSPACE</small></span>
       </a>
 
       <!-- Header actions containing logged in user profile -->
@@ -614,10 +616,10 @@
   <div class="auth-overlay" id="auth-panel">
     <div class="auth-card">
       <div style="display: flex; justify-content: center; margin-bottom: 24px;">
-        <img src="/logo.png" alt="META Z Logo" style="width: 50px; height: 50px; border-radius: 12px;" />
+        <img class="admin-brand-image auth-brand" src="/logo.png" alt="" aria-hidden="true" />
       </div>
-      <h2 class="auth-title">META Z — Portal</h2>
-      <p class="auth-desc">Hệ thống quản lý key bản quyền của các phần mềm và tiện ích mở rộng.</p>
+      <h2 class="auth-title">META Z / Workspace</h2>
+      <p class="auth-desc">Đăng nhập để quản lý bản quyền và công cụ của hệ sinh thái META Z.</p>
       
       <!-- Google Sign In Button Container -->
       <div class="google-btn-wrapper">
