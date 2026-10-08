@@ -76,12 +76,21 @@ app.use(helmet({
   crossOriginOpenerPolicy: false // Allowed for Google Sign-In popup/redirect flow
 }));
 
-app.use(cors({
-  origin(origin, callback) {
-    if (isAllowedOrigin(origin)) return callback(null, true);
-    return callback(new Error('CORS origin denied'));
-  },
-  credentials: true
+// The delegate form is required to read the request: cors() only passes
+// (origin, callback) to a static origin function.
+app.use(cors((req, resolveOptions) => {
+  resolveOptions(null, {
+    credentials: true,
+    origin(origin, callback) {
+      if (isAllowedOrigin(origin)) return callback(null, true);
+      // Same-origin browser requests carry an Origin header (module scripts,
+      // POSTs). Denying them breaks the page when ALLOWED_ORIGINS is unset.
+      if (origin && req.headers.host && origin === `${req.protocol}://${req.headers.host}`) {
+        return callback(null, true);
+      }
+      return callback(new Error('CORS origin denied'));
+    }
+  });
 }));
 app.use(express.json({ limit: '256kb' }));
 app.use(express.urlencoded({ limit: '256kb', extended: true }));
@@ -99,10 +108,17 @@ app.get(['/download', '/download.html'], (req, res) => {
   res.sendFile(path.join(__dirname, 'dist', 'download.html'));
 });
 
+app.get(['/en', '/en/'], (_req, res) => {
+  res.sendFile(path.join(__dirname, 'dist', 'en', 'index.html'));
+});
+
 for (const [route, file] of [
   ['/platform-access', 'platform-access.html'],
   ['/privacy', 'privacy.html'],
-  ['/data-deletion', 'data-deletion.html']
+  ['/data-deletion', 'data-deletion.html'],
+  ['/en/platform-access', 'en/platform-access.html'],
+  ['/en/privacy', 'en/privacy.html'],
+  ['/en/data-deletion', 'en/data-deletion.html']
 ]) {
   app.get(route, (_req, res) => {
     res.sendFile(path.join(__dirname, 'dist', file));

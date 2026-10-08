@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#faf9f6" />
+    <meta
+      name="description"
+      content="How META Z VN uses Facebook/Meta, Google and TikTok APIs in each product. Public disclosure for users and platform reviewers."
+    />
+    <title>Platform integrations &amp; API use — META Z VN</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link
+      rel="alternate"
+      hreflang="vi"
+      href="https://www.metazvn.net/platform-access"
+    />
+    <link rel="canonical" href="https://www.metazvn.net/en/platform-access" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/site.css" />
+    <link rel="stylesheet" href="/platform-review.css" />
+    <script type="module" src="/site.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header" id="siteHeader">
+      <div class="shell header-inner">
+        <a class="brand" href="/" aria-label="META Z VN — Home"
+          ><img class="brand-image" src="/logo.png" alt="" aria-hidden="true" />
+          <span class="brand-name"
+            >META Z<small>SOFTWARE SYSTEMS</small></span
+          ></a
+        ><button
+          class="menu-toggle"
+          id="mobileToggle"
+          type="button"
+          aria-controls="siteNav"
+          aria-expanded="false"
+          aria-label="Open menu"
+        >
+          <span></span><span></span>
+        </button>
+        <nav class="site-nav" id="siteNav" aria-label="Main navigation">
+          <a href="/#he-thong">Systems</a><a href="/#san-pham">Products</a
+          ><a href="/en/platform-access" aria-current="page"
+            >Platform integrations</a
+          ><a href="/en/privacy">Privacy</a>
+        </nav>
+        <div class="header-actions">
+          <a class="text-action" href="/platform-access" lang="vi">TIẾNG VIỆT</a
+          ><a
+            class="button button-primary button-small"
+            href="mailto:support@metazvn.net"
+            >Contact ↗</a
+          >
+        </div>
+      </div>
+    </header>
+    <main id="main">
+      <section class="document-hero">
+        <div class="shell">
+          <p class="section-label">PUBLIC DISCLOSURE / INTEGRATIONS</p>
+          <h1>One API, one clear purpose.</h1>
+          <p>
+            META Z VN's integration map: which product connects to which
+            platform, what the data is used for, and the current status.
+          </p>
+          <div class="review-overview">
+            <a href="#facebook"
+              ><img src="/brands/facebook.png" alt="Facebook logo" /><span>01 / META</span
+              ><strong>Facebook</strong
+              ><small>Pages · Messenger · CAPI</small><b>↗</b></a
+            >
+            <a href="#google"
+              ><span class="review-google-logo"
+                ><img src="/brands/google-g.png" alt="Google logo" /></span
+              ><span>02 / GOOGLE</span><strong>Google</strong
+              ><small>Sign-In · Sheets</small><b>↗</b></a
+            >
+            <a href="#messaging"
+              ><img src="/brands/tiktok.png" alt="TikTok logo" /><span>03 / TIKTOK</span
+              ><strong>TikTok</strong><small>Ads · Events · Messaging</small
+              ><b>↗</b></a
+            >
+          </div>
+        </div>
+      </section>
+      <section class="access-map-section" aria-labelledby="access-map-title">
+        <div class="shell">
+          <div class="access-map-heading">
+            <div>
+              <span class="section-label">OVERVIEW / PERMISSIONS BY PRODUCT</span>
+              <h2 id="access-map-title">Access map</h2>
+            </div>
+            <p>
+              The statuses below describe the integration in our source code and
+              product configuration. They do not replace the official permission
+              screens of each platform.
+            </p>
+          </div>
+          <div class="access-map" role="list">
+            <a class="access-map-row" href="#facebook" role="listitem"
+              ><span class="access-map-product">ZPage</span
+              ><span class="access-map-platform"
+                ><img src="/brands/facebook.png" alt="" /> Facebook</span
+              ><span class="access-map-purpose">Pages, Messenger, comments</span
+              ><span class="access-map-status">Built*</span><b>↗</b></a
+            >
+            <a class="access-map-row" href="#google" role="listitem"
+              ><span class="access-map-product">Website / AOI</span
+              ><span class="access-map-platform"
+                ><span class="map-google"
+                  ><img src="/brands/google-g.png" alt="" /></span
+                > Google</span
+              ><span class="access-map-purpose">Admin authentication</span
+              ><span class="access-map-status">In use</span><b>↗</b></a
+            >
+            <a class="access-map-row" href="#google" role="listitem"
+              ><span class="access-map-product">TikTokSaleBot / AOI</span
+              ><span class="access-map-platform"
+                ><span class="map-google"
+                  ><img src="/brands/google-g.png" alt="" /></span
+                > Google Sheets</span
+              ><span class="access-map-purpose">Configured spreadsheets</span
+              ><span class="access-map-status">Per configuration</span><b>↗</b></a
+            >
+            <a class="access-map-row" href="#ads" role="listitem"
+              ><span class="access-map-product">TikTokSaleBot</span
+              ><span class="access-map-platform"
+                ><img src="/brands/tiktok.png" alt="" /> TikTok</span
+              ><span class="access-map-purpose">Ad performance data</span
+              ><span class="access-map-status">Per account</span><b>↗</b></a
+            >
+            <a class="access-map-row" href="#events" role="listitem"
+              ><span class="access-map-product">AOI</span
+              ><span class="access-map-platform"
+                ><img src="/brands/tiktok.png" alt="" /> TikTok</span
+              ><span class="access-map-purpose"
+                >Events API for qualifying conversions</span
+              ><span class="access-map-status">Per configuration</span><b>↗</b></a
+            >
+            <a class="access-map-row" href="#events" role="listitem"
+              ><span class="access-map-product">AOI</span
+              ><span class="access-map-platform"
+                ><img src="/brands/facebook.png" alt="" /> Meta / Facebook</span
+              ><span class="access-map-purpose"
+                >Conversions API for qualifying conversions</span
+              ><span class="access-map-status">Per configuration</span><b>↗</b></a
+            >
+            <a class="access-map-row" href="#messaging" role="listitem"
+              ><span class="access-map-product">ZPage</span
+              ><span class="access-map-platform"
+                ><img src="/brands/tiktok.png" alt="" /> TikTok</span
+              ><span class="access-map-purpose">Business Messaging</span
+              ><span class="access-map-status pending">Review pending</span
+              ><b>↗</b></a
+            >
+          </div>
+          <p class="access-map-footnote">
+            * The Facebook connector is developed; actual access depends on Meta
+            App Review and on each person's role on the Page.
+          </p>
+        </div>
+      </section>
+      <div class="shell document-main document-layout">
+        <nav class="document-nav" aria-label="Contents">
+          <strong>CONTENTS</strong><a href="#identity">Company</a
+          ><a href="#nguyen-tac">Connection principles</a
+          ><a href="#facebook">ZPage / Facebook</a
+          ><a href="#messaging">ZPage / TikTok Messaging</a
+          ><a href="#google">Google Sign-In &amp; Sheets</a
+          ><a href="#ads">TikTokSaleBot / Ads</a
+          ><a href="#events">AOI / Events &amp; CAPI</a
+          ><a href="#khac">Other products</a
+          ><a href="#lien-he">Contact &amp; documents</a>
+        </nav>
+        <div class="document-content">
+          <section id="identity">
+            <h2>Operating company</h2>
+            <div class="access-item">
+              <div>
+                <h3>Legal entity behind metazvn.net</h3>
+                <span class="status-label">REGISTERED IN VIETNAM</span>
+              </div>
+              <ul>
+                <li>
+                  <strong>Company name:</strong> CÔNG TY CỔ PHẦN ĐẦU TƯ META Z
+                  (international: META Z INVESTMENT CORPORATION; short: META Z).
+                </li>
+                <li>
+                  <strong>Tax identification number:</strong> 0109427985.
+                </li>
+                <li>
+                  <strong>Registered address:</strong> 166 Bồ Đề Street, Bồ Đề
+                  Ward, Long Biên District, Hanoi, Vietnam.
+                </li>
+                <li><strong>Legal representative:</strong> NGUYỄN QUANG MINH.</li>
+                <li>
+                  <strong>Phone:</strong> +84 822 009 374 (0822 009 374).
+                </li>
+                <li>
+                  <strong>Operating since:</strong> 23 November 2020.
+                </li>
+                <li>
+                  <strong>Support and privacy contact:</strong>
+                  <a href="mailto:support@metazvn.net">support@metazvn.net</a>.
+                </li>
+              </ul>
+            </div>
+            <div class="document-callout">
+              This page is published by the company named above, which develops
+              ZPage, AOI, TikTokSaleBot, TikMind and MetaZTool. Reviewers
+              verifying an application, a permission or a data-deletion request
+              should use <a href="mailto:support@metazvn.net">support@metazvn.net</a>.
+            </div>
+          </section>
+          <section id="nguyen-tac">
+            <h2>Connection principles</h2>
+            <p>
+              Access is requested for one specific feature and is used only
+              within the account, business or workspace whose owner granted it.
+              Each product has its own configuration, users and data; a
+              permission granted to one product does not extend to another.
+            </p>
+            <p>
+              Users should refer to the platform's official consent screen for
+              the exact scopes granted at connection time. The scope and status
+              of an integration can change as the product is deployed or as the
+              platform completes its review.
+            </p>
+          </section>
+          <section id="facebook">
+            <h2>ZPage · Facebook Pages &amp; Messenger</h2>
+            <div class="access-item">
+              <div>
+                <h3>Managing conversations on authorized Pages</h3>
+                <span class="status-label">CONNECTOR BUILT</span>
+              </div>
+              <p>
+                A business Owner/Admin selects Facebook Pages for the workspace
+                through Meta OAuth. Staff link their own Facebook accounts and
+                need the appropriate role granted by the business on each Page.
+                ZPage receives webhooks, displays Messenger conversations and
+                Page comments, and lets staff with the right permission reply
+                inside the business workspace.
+              </p>
+              <p>
+                The connector configuration currently requests
+                <code>pages_show_list</code> to list the Pages a person manages,
+                <code>pages_messaging</code> for Messenger conversations,
+                <code>pages_manage_metadata</code> to subscribe webhooks,
+                <code>pages_read_engagement</code> for Page engagement data and
+                <code>business_management</code> to read Pages owned by the
+                Business Portfolio. The granted scope and actual access level
+                depend on Meta App Review, the app mode and each person's role on
+                the Page.
+              </p>
+              <p>
+                Credentials are stored encrypted inside ZPage. Disconnecting in
+                ZPage stops the app from using the credential; the business must
+                still revoke the Business Integration or the Page-level permission
+                in Facebook to end access on Meta's side. Historical data
+                deletion can be requested through the support channel.
+              </p>
+            </div>
+            <div class="document-callout">
+              The Facebook connector belongs to ZPage. metazvn.net publishes the
+              company profile and support information; authorization itself
+              happens in ZPage's Meta OAuth flow. See the
+              <a href="/en/privacy">privacy policy</a> and
+              <a href="/en/data-deletion">data deletion request</a> pages.
+            </div>
+          </section>
+          <section id="messaging">
+            <h2>ZPage · TikTok Business Messaging</h2>
+            <div class="access-list">
+              <article class="access-item">
+                <div>
+                  <h3>Reading and replying to customer conversations</h3>
+                  <span class="status-label">REVIEW PENDING</span>
+                </div>
+                <p>
+                  A business connects its own TikTok Business Account through the
+                  official authorization flow. ZPage intends to use the
+                  <strong>Business Messaging Read</strong> permission to show
+                  eligible conversations to assigned staff, and
+                  <strong>Business Messaging Send</strong> so those staff can
+                  reply to customers within TikTok's limits.
+                </p>
+                <p>
+                  This is a description of the intended integration. It is not a
+                  claim that TikTok has approved the access or that the feature is
+                  live in production.
+                </p>
+                <a href="/tiktok-business-messaging.html"
+                  >ZPage integration overview ↗</a
+                >
+              </article>
+            </div>
+            <div class="document-callout">
+              Reviewer documentation includes the
+              <a href="/tiktok-business-messaging-reviewer.html">review guide</a>,
+              <a href="/tiktok-business-messaging-privacy.html">privacy</a>,
+              <a href="/tiktok-business-messaging-security.html">security</a> and
+              <a href="/tiktok-business-messaging-data-deletion.html"
+                >data deletion</a
+              >
+              disclosures.
+            </div>
+          </section>
+          <section id="google">
+            <h2>Google · authentication and Google Sheets</h2>
+            <div class="access-list">
+              <article class="access-item">
+                <div>
+                  <h3>Google Sign-In for website administration</h3>
+                  <span class="status-label">IN USE</span>
+                </div>
+                <p>
+                  Administrators sign in with Google. The server verifies the ID
+                  token and the verified email, then only allows accounts that
+                  META Z VN has assigned a role to access the product and license
+                  console. This sign-in flow does not request access to a
+                  person's Google Drive or Google Sheets.
+                </p>
+                <p>
+                  AOI has its own Google sign-in flow for product administrators,
+                  using only the basic identity scopes
+                  <code>openid</code>, <code>email</code> and
+                  <code>profile</code>.
+                </p>
+              </article>
+              <article class="access-item">
+                <div>
+                  <h3>Google Sheets for operational data</h3>
+                  <span class="status-label">PER PRODUCT CONFIGURATION</span>
+                </div>
+                <p>
+                  TikTokSaleBot reads spreadsheets shared with a service account
+                  to obtain sales figures, ad account configuration and alert
+                  rules. AOI can read a spreadsheet configured as the delivery or
+                  order reconciliation source. Read flows use
+                  <code>spreadsheets.readonly</code>; the tasks TikTokSaleBot
+                  genuinely writes use the <code>spreadsheets</code> scope for the
+                  enabled features.
+                </p>
+                <p>
+                  Google Sheets access for those service accounts belongs to each
+                  product's configuration and is separate from the website's
+                  Google Sign-In.
+                </p>
+              </article>
+            </div>
+          </section>
+          <section id="ads">
+            <h2>TikTokSaleBot · advertising data</h2>
+            <div class="access-item">
+              <div>
+                <h3>TikTok Ads reporting and alerts</h3>
+                <span class="status-label">PER ACCOUNT CONFIGURATION</span>
+              </div>
+              <p>
+                TikTokSaleBot aggregates ad performance data from the authorized
+                account together with the sales data the team configures, then
+                sends reports and alerts through Telegram. The purpose is tracking
+                spend, performance and campaign status; ad data is not used for
+                ZPage's customer messaging.
+              </p>
+              <p>
+                The specific permissions and fields depend on the ad account
+                configuration and the access the platform grants at the time of
+                use.
+              </p>
+            </div>
+          </section>
+          <section id="events">
+            <h2>AOI · conversion events</h2>
+            <div class="access-item">
+              <div>
+                <h3>TikTok Events API &amp; Meta Conversions API</h3>
+                <span class="status-label">EVENT INTEGRATION</span>
+              </div>
+              <p>
+                AOI processes order data from the connected business workflow and
+                sends qualifying conversion events to the TikTok Events API or the
+                Meta Conversions API according to the customer's configuration.
+                An order-created event is distinguished from a completed-purchase
+                event; a newly created order is never reported as a paid
+                transaction.
+              </p>
+              <p>
+                The purpose is advertising conversion measurement. The data and
+                events sent are determined by the configuration and the actual
+                status of the order.
+              </p>
+            </div>
+          </section>
+          <section id="khac">
+            <h2>Other products</h2>
+            <p>
+              <strong>TikMind</strong> supports short-video content research;
+              whether it uses a platform API or another data source depends on
+              the deployed version. <strong>MetaZTool</strong> is a set of
+              operational utilities and does not represent a single API permission
+              for all of META Z VN.
+            </p>
+          </section>
+          <section id="lien-he">
+            <h2>Documents and contact</h2>
+            <p>
+              To verify an application, a requested permission or a data
+              processing scope, or to receive test accounts for a review, contact
+              <a href="mailto:support@metazvn.net">support@metazvn.net</a>.
+            </p>
+            <p>
+              See also the <a href="/en/privacy">website privacy policy</a> and
+              the <a href="/en/data-deletion">data deletion procedure</a>. ZPage's
+              TikTok Business Messaging documentation is linked in the ZPage
+              section above.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+    <footer class="site-footer">
+      <div class="shell footer-main">
+        <div>
+          <a class="footer-brand" href="/">META Z<span>·</span>VN</a>
+          <p>META Z INVESTMENT CORPORATION · Software systems for digital operations.</p>
+        </div>
+        <div>
+          <strong>Information</strong><a href="/">Home</a
+          ><a href="/#san-pham">Products</a><a href="/download">Downloads</a>
+        </div>
+        <div>
+          <strong>Policies</strong><a href="/en/privacy">Privacy</a
+          ><a href="/en/data-deletion">Data deletion</a
+          ><a href="/tiktok-business-messaging.html">ZPage profile</a>
+        </div>
+        <div>
+          <strong>Contact</strong
+          ><a href="mailto:support@metazvn.net">support@metazvn.net</a
+          ><a href="/platform-access" lang="vi">Đọc bản tiếng Việt</a>
+        </div>
+      </div>
+      <div class="shell footer-bottom">
+        <span>© 2026 META Z VN</span><span>www.metazvn.net</span
+        ><a href="#main">Back to top ↑</a>
+      </div>
+    </footer>
+  </body>
+</html>

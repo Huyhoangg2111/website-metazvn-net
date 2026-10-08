@@ -2,6 +2,11 @@
 
 Mục tiêu: chạy dự án bằng Docker trên VPS và trỏ domain `metazvn.net`, `www.metazvn.net` về website.
 
+> Cách nhanh nhất: dùng bundle `metazvn-vps-bundle/` (upload thư mục đó lên VPS rồi chạy
+> `sudo ./install.sh --origin-cert ...`). Script tự làm Docker + container + Nginx + TLS và
+> giữ container ở `127.0.0.1:8080`. Các bước thủ công dưới đây vẫn đúng nếu bạn tự cấu hình.
+> Xem `metazvn-vps-bundle/README-VPS.txt`.
+
 ## 1. Chuẩn bị VPS
 
 Khuyến nghị:
@@ -279,6 +284,23 @@ Mở port nếu cần:
 sudo ufw allow 80/tcp
 sudo ufw allow 443/tcp
 ```
+
+### Cloudflare trả lỗi 526 (mọi trang trắng, kể cả với người dùng thật)
+
+526 do chính Cloudflare phát ra, nghĩa là Cloudflare không xác minh được certificate của
+origin — không phải lỗi app. Origin chỉ nghe HTTP port 80 thì buộc phải đặt SSL/TLS mode =
+`Flexible`; muốn dùng `Full (strict)` thì Nginx phải có cert hợp lệ cho cả `metazvn.net` và
+`www.metazvn.net` (Cloudflare Origin Certificate hoặc Let's Encrypt). Chẩn đoán trên VPS:
+
+```bash
+echo | openssl s_client -connect 127.0.0.1:443 -servername www.metazvn.net 2>/dev/null \
+  | openssl x509 -noout -subject -issuer -dates
+sudo nginx -T | grep -E 'server_name|listen 443|ssl_certificate'
+curl -s --resolve metazvn.net:443:127.0.0.1 https://metazvn.net/healthz
+```
+
+`subject` == `issuer` là self-signed; `notAfter` đã qua là hết hạn. Cả hai trường hợp đều
+khắc phục bằng `sudo ./install.sh --origin-cert ...` trong bundle.
 
 ### Login Google thất bại
 
