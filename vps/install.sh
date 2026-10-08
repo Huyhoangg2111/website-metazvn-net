@@ -333,7 +333,12 @@ else
   write_conf /etc/nginx/sites-available/metazvn "$TLS_FLAG"
   $SUDO ln -sf /etc/nginx/sites-available/metazvn /etc/nginx/sites-enabled/metazvn
   # Không xoá sites-enabled/default: dự án khác có thể đang dựa vào nó.
-  $SUDO nginx -t
+  if ! $SUDO nginx -t; then
+    echo "nginx -t lỗi -> gỡ liên kết site metazvn để trả nguyên trạng cho dự án đang chạy."
+    $SUDO rm -f /etc/nginx/sites-enabled/metazvn
+    $SUDO nginx -t >/dev/null 2>&1 || true
+    die "Không thêm được site vào nginx. File vẫn nằm ở /etc/nginx/sites-available/metazvn (chưa bật) để bạn sửa; có thể nginx này đọc conf.d thay vì sites-enabled."
+  fi
   $SUDO systemctl enable --now nginx
   $SUDO systemctl reload nginx
 fi
