@@ -7,3 +7,10 @@ database.db-shm
 database.db-wal
 *.log
 npm-debug.log*
+
+# Credential đặt cạnh script cài đặt trên VPS — không bao giờ commit
+vps/*.pem
+vps/*.key
+vps/*.crt
+vps/*.ini
+vps/nginx-snippet-metazvn.conf
