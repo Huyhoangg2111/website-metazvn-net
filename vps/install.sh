@@ -354,7 +354,7 @@ log "5/6 Firewall"
 if command -v ufw >/dev/null 2>&1; then
   $SUDO ufw allow 80/tcp >/dev/null || true
   $SUDO ufw allow 443/tcp >/dev/null || true
-  $SUDO ufw status verbose | head -8 || true
+  $SUDO ufw status | grep -E 'Status|22/tcp|80/tcp|443/tcp' || true
 fi
 
 # --- 6. Nghiệm thu ---
@@ -372,7 +372,7 @@ case "$TLS_MODE" in
   origin) CF_MODE="Full (strict) — origin đang dùng Cloudflare Origin Certificate." ;;
   dns)    CF_MODE="Full (strict) — origin đang dùng cert Let's Encrypt (DNS-01)." ;;
   http)   CF_MODE="Full (strict) — origin đang dùng cert Let's Encrypt (HTTP-01)." ;;
-  none)   CF_MODE="Flexible — origin KHÔNG có cert, chỉ hợp để test." ;;
+  none)   CF_MODE="BẮT BUỘC đặt Flexible — origin không có cert. Nếu để Full/Full (strict), Cloudflare gọi https://origin và nhận cert của dự án khác đang nghe 443 trên cùng máy -> vẫn lỗi 526." ;;
 esac
 
 cat <<EOF
