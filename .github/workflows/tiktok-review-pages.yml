@@ -8,6 +8,8 @@ jobs:
   build-review-pages:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      PUPPETEER_SKIP_DOWNLOAD: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
