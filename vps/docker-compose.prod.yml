@@ -1,7 +1,0 @@
-# Overlay production: Nginx giữ cổng 80/443, container chỉ nghe trên 127.0.0.1.
-# Dùng: docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
-services:
-  metaz-web:
-    ports:
-      - "127.0.0.1:8080:80"
-    restart: unless-stopped

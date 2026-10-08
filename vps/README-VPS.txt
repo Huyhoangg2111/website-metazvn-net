@@ -105,7 +105,7 @@ NGHIỆM THU (máy của bạn)
 GỠ BỎ (chỉ phần META Z)
 --------------------------------------------------------------------------------
   cd ~/metazvn-web/vps
-  sudo docker compose -f ../docker-compose.yml -f docker-compose.prod.yml down
+  sudo docker compose -f ../docker-compose.yml --env-file ../.env down
   sudo rm -f /etc/nginx/sites-enabled/metazvn /etc/nginx/sites-available/metazvn
   sudo nginx -t && sudo systemctl reload nginx
   # Database vẫn ở ~/metazvn-web/data — tự xoá khi chắc không cần
@@ -116,7 +116,17 @@ CHẨN ĐOÁN
   sudo docker logs metaz-web --tail 50
   curl http://127.0.0.1:8080/healthz           # thẳng container (port có thể đổi)
   sudo docker compose -f ~/metazvn-web/docker-compose.yml \
-       -f ~/metazvn-web/vps/docker-compose.prod.yml config -q   # validate YAML
+       --env-file ~/metazvn-web/.env config -q   # validate YAML
+  curl -s http://127.0.0.1:8080/healthz          # 8080 = APP_HOST_PORT trong .env
+  sudo ss -ltnp | grep -E ':80|:443'             # ai đang giữ 80/443
+
+  "failed to bind host port 0.0.0.0:80: address already in use"
+    -> là bản compose cũ (map 80:80). Bản hiện tại chỉ bind
+       127.0.0.1:${APP_HOST_PORT:-8080}. Xử lý:
+         cd ~/metazvn-web && git pull
+         cd vps && ./update.sh
+       Nếu vẫn muốn dùng cổng khác: sửa APP_HOST_PORT trong ~/metazvn-web/.env
+       rồi ./update.sh --no-pull, và sửa proxy_pass trong site nginx cho khớp.
   echo | openssl s_client -connect 127.0.0.1:443 -servername www.metazvn.net </dev/null \
     | openssl x509 -noout -subject -issuer -dates
   526 = cert origin sai/hết hạn, hoặc origin chỉ HTTP mà Cloudflare để Full (strict).

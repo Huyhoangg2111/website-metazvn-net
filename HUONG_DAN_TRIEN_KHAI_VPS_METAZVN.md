@@ -2,10 +2,10 @@
 
 Mục tiêu: chạy dự án bằng Docker trên VPS và trỏ domain `metazvn.net`, `www.metazvn.net` về website.
 
-> Cách nhanh nhất: dùng bundle `metazvn-vps-bundle/` (upload thư mục đó lên VPS rồi chạy
-> `sudo ./install.sh --origin-cert ...`). Script tự làm Docker + container + Nginx + TLS và
-> giữ container ở `127.0.0.1:8080`. Các bước thủ công dưới đây vẫn đúng nếu bạn tự cấu hình.
-> Xem `metazvn-vps-bundle/README-VPS.txt`.
+> **Cách chuẩn: dùng `vps/install.sh` trong chính repo này.** Nó tự làm Docker + container +
+> Nginx + TLS và không bao giờ chiếm cổng 80 của máy (container bind `127.0.0.1:${APP_HOST_PORT:-8080}`).
+> Chi tiết: `vps/README-VPS.txt`. Các bước thủ công dưới đây vẫn đúng nếu bạn tự cấu hình,
+> nhưng nhớ: `docker compose up` một mình chỉ đủ khi Nginx phía trước trỏ đúng cổng 8080.
 
 ## 1. Chuẩn bị VPS
 
@@ -162,12 +162,16 @@ Khuyến nghị production tốt nhất:
 - Cloudflare SSL/TLS mode: `Full (strict)`.
 - Cài Nginx + Cloudflare Origin Certificate trên VPS.
 
-Triển khai nhanh hơn:
+Quy tắc cứng của bản hiện tại:
 
-- Có thể dùng Cloudflare proxy vào container port `80`.
-- Nếu origin chỉ chạy HTTP, Cloudflare mode `Flexible` có thể chạy, nhưng không khuyến nghị lâu dài.
+- Container **chỉ bind `127.0.0.1:${APP_HOST_PORT:-8080}`** — không bao giờ chiếm `0.0.0.0:80`,
+  vì VPS này có thể đang chạy dự án khác trên cổng 80 (lỗi `address already in use`).
+- Nginx (hoặc proxy đang có) mới là thứ nghe `80`/`443` và `proxy_pass http://127.0.0.1:8080`.
+- Đổi cổng: sửa `APP_HOST_PORT` trong `.env` rồi chạy `./vps/update.sh --no-pull`, đồng thời
+  sửa `proxy_pass` trong site nginx cho khớp.
 
-Khuyến nghị thực tế: bắt đầu bằng port 80 để xác nhận app chạy, sau đó nâng lên Nginx + Origin Certificate.
+Nếu origin chỉ chạy HTTP thì Cloudflare phải để `Flexible`; muốn giữ `Full (strict)` thì origin
+bắt buộc có cert hợp lệ — Cloudflare Origin Certificate (khuyến nghị, hạn 15 năm) hoặc Let's Encrypt.
 
 ## 7. Build và chạy container
 
@@ -187,7 +191,7 @@ docker compose logs -f metaz-web
 Kiểm tra health:
 
 ```bash
-curl http://127.0.0.1/healthz
+curl http://127.0.0.1:8080/healthz
 ```
 
 Kết quả đúng:
@@ -269,7 +273,7 @@ Kiểm tra:
 ```bash
 docker compose ps
 docker compose logs metaz-web
-curl http://127.0.0.1/healthz
+curl http://127.0.0.1:8080/healthz
 ```
 
 Kiểm tra firewall:

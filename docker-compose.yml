@@ -3,7 +3,9 @@ services:
     build: .
     container_name: metaz-web
     ports:
-      - "80:80" # Đã sửa thành port 80 để Cloudflare có thể truy cập thẳng vào
+      # Chỉ bind 127.0.0.1: không bao giờ chiếm cổng 80 của máy (dự án khác có thể đang dùng).
+      # Nginx/Caddy phía trước mới là thứ nghe 80/443. Đổi cổng bằng APP_HOST_PORT trong .env.
+      - "127.0.0.1:${APP_HOST_PORT:-8080}:80"
     # Tránh sử dụng trực tiếp env_file để ngăn chặn việc load nhầm cấu hình dev/local.
     # Thay vào đó, định nghĩa tường minh các biến môi trường và sử dụng interpolation từ host env.
     environment:

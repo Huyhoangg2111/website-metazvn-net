@@ -42,19 +42,17 @@ if [[ $SKIP_BACKUP -eq 0 && -x "$SCRIPT_DIR/backup.sh" ]]; then
   "$SCRIPT_DIR/backup.sh" || echo "Cảnh báo: backup lỗi, vẫn tiếp tục."
 fi
 
-# Cổng nội bộ có thể đã được install.sh đổi khi 8080 bận -> đọc lại từ overlay.
-APP_PORT="$(grep -oE '127\.0\.0\.1:[0-9]+' "$SCRIPT_DIR/docker-compose.prod.yml" | head -1 | cut -d: -f2)"
+# Cổng bind của container lấy từ .env (install.sh ghi vào đó khi 8080 bận).
+APP_PORT="$(grep -E '^APP_HOST_PORT=' "$APP_DIR/.env" | tail -1 | cut -d= -f2 | tr -d '\r')"
 APP_PORT="${APP_PORT:-8080}"
 
-$SUDO docker compose -f docker-compose.yml -f "$SCRIPT_DIR/docker-compose.prod.yml" \
-  --env-file "$APP_DIR/.env" up -d --build
+$SUDO docker compose -f docker-compose.yml --env-file "$APP_DIR/.env" up -d --build
 
 # ./data mount từ host, còn container chạy user non-root -> giữ quyền đúng.
 APP_UID="$($SUDO docker exec metaz-web id -u 2>/dev/null || true)"
 if [[ -n "$APP_UID" ]] && [[ "$($SUDO stat -c '%u' "$APP_DIR/data" 2>/dev/null || echo -1)" != "$APP_UID" ]]; then
   $SUDO chown -R "$APP_UID" "$APP_DIR/data"
-  $SUDO docker compose -f docker-compose.yml -f "$SCRIPT_DIR/docker-compose.prod.yml" \
-    --env-file "$APP_DIR/.env" restart
+  $SUDO docker compose -f docker-compose.yml --env-file "$APP_DIR/.env" restart
 fi
 
 echo "--- chờ /healthz ---"

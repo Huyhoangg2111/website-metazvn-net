@@ -105,9 +105,8 @@ while port_busy "$ORIGIN_PORT"; do
   [[ $ORIGIN_PORT -gt $((APP_PORT + 20)) ]] && die "Không tìm được cổng trống trong khoảng $APP_PORT..$((APP_PORT + 20))"
 done
 if [[ "$ORIGIN_PORT" != "$APP_PORT" ]]; then
-  echo "Dùng cổng nội bộ mới: 127.0.0.1:$ORIGIN_PORT (thay vì $APP_PORT)"
+  echo "Cổng $APP_PORT đã bận -> dùng 127.0.0.1:$ORIGIN_PORT cho container"
   APP_PORT="$ORIGIN_PORT"
-  sed -i -E "s|\"127\.0\.0\.1:[0-9]+:80\"|\"127.0.0.1:$APP_PORT:80\"|" "$SCRIPT_DIR/docker-compose.prod.yml"
 fi
 echo "--- các container đang chạy (không đụng tới) ---"
 docker ps --format '  {{.Names}}  [{{.Image}}]  {{.Ports}}' 2>/dev/null || echo "  (không đọc được docker ps)"
@@ -185,14 +184,21 @@ MASTER_ADMIN_EMAIL="$(env_get MASTER_ADMIN_EMAIL)"
 [[ -n "$GOOGLE_CLIENT_ID" && "$GOOGLE_CLIENT_ID" != "PASTE_"* ]] || die "GOOGLE_CLIENT_ID chưa cấu hình trong $ENV_FILE"
 [[ -n "$MASTER_ADMIN_EMAIL" && "$MASTER_ADMIN_EMAIL" != "admin@example.com" ]] || die "MASTER_ADMIN_EMAIL vẫn là giá trị mẫu trong $ENV_FILE"
 
+# docker-compose.yml bind 127.0.0.1:${APP_HOST_PORT:-8080} -> ghi cổng đã chọn vào .env
+if grep -q '^APP_HOST_PORT=' "$ENV_FILE"; then
+  sed -i -E "s|^APP_HOST_PORT=.*|APP_HOST_PORT=$APP_PORT|" "$ENV_FILE"
+else
+  printf 'APP_HOST_PORT=%s\n' "$APP_PORT" >> "$ENV_FILE"
+fi
+
 # --- 3. Build & chạy container ---
 log "3/6 Build và chạy container (cổng nội bộ 127.0.0.1:$APP_PORT)"
 mkdir -p "$APP_DIR/data"
 cd "$APP_DIR"
 # Kiểm file compose trước khi build: lỗi YAML/interpolation lộ ra ngay, không mất thời gian build.
-$SUDO docker compose -f docker-compose.yml -f "$SCRIPT_DIR/docker-compose.prod.yml" \
+$SUDO docker compose -f docker-compose.yml \
   --env-file "$ENV_FILE" config -q || die "docker-compose không hợp lệ (xem lỗi ở trên)"
-$SUDO docker compose -f docker-compose.yml -f "$SCRIPT_DIR/docker-compose.prod.yml" \
+$SUDO docker compose -f docker-compose.yml \
   --env-file "$ENV_FILE" up -d --build
 
 # Image chạy bằng appuser non-root, nhưng ./data mount từ host thuộc về root.
@@ -201,7 +207,7 @@ APP_UID="$($SUDO docker exec "$CONTAINER" id -u 2>/dev/null || true)"
 if [[ -n "$APP_UID" ]]; then
   log "Chỉnh quyền ./data cho UID $APP_UID (appuser trong container)"
   $SUDO chown -R "$APP_UID" "$APP_DIR/data"
-  $SUDO docker compose -f docker-compose.yml -f "$SCRIPT_DIR/docker-compose.prod.yml" \
+  $SUDO docker compose -f docker-compose.yml \
     --env-file "$ENV_FILE" restart
 else
   echo "Cảnh báo: không đọc được UID từ container $CONTAINER. Nếu /healthz lỗi quyền ghi,"
@@ -349,7 +355,7 @@ fi
 # --- 6. Nghiệm thu ---
 log "6/6 Nghiệm thu"
 sleep 2
-$SUDO docker compose -f "$APP_DIR/docker-compose.yml" -f "$SCRIPT_DIR/docker-compose.prod.yml" ps || true
+$SUDO docker compose -f "$APP_DIR/docker-compose.yml" ps || true
 echo "--- healthz qua container ---"
 curl -s --max-time 10 "http://127.0.0.1:$APP_PORT/healthz" || echo "KHÔNG gọi được container"
 echo
