@@ -115,9 +115,11 @@ app.get(['/en', '/en/'], (_req, res) => {
 for (const [route, file] of [
   ['/platform-access', 'platform-access.html'],
   ['/privacy', 'privacy.html'],
+  ['/terms', 'terms.html'],
   ['/data-deletion', 'data-deletion.html'],
   ['/en/platform-access', 'en/platform-access.html'],
   ['/en/privacy', 'en/privacy.html'],
+  ['/en/terms', 'en/terms.html'],
   ['/en/data-deletion', 'en/data-deletion.html']
 ]) {
   app.get(route, (_req, res) => {

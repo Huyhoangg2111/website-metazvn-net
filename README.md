@@ -16,7 +16,7 @@ Tạo `.env` từ `.env.example` và cấu hình tối thiểu `JWT_SECRET`, `GO
 
 - `index.html`, `site.css`, `visual-home.css`, `site.js`: trang nhận diện META Z VN, giới thiệu sản phẩm và đăng nhập quản trị.
 - `platform-access.html`, `platform-review.css`: mục đích, phạm vi và trạng thái tích hợp API theo sản phẩm.
-- `privacy.html`, `data-deletion.html`: quyền riêng tư và cách yêu cầu xóa dữ liệu của website.
+- `privacy.html`, `data-deletion.html`, `terms.html`: quyền riêng tư (website, ZPage/Facebook, Z-ADS), cách yêu cầu xóa dữ liệu và điều khoản dịch vụ; bản tiếng Anh nằm trong `en/`.
 - `download.html`, `download.js`: thư viện phần mềm, lấy link phiên bản từ `/api/license/download-links`.
 - `admin.html`, `admin-permissions.html`: quản trị key, tài khoản và quyền sản phẩm.
 - `style.css`, `admin-refresh.css`: giao diện trang quản trị.

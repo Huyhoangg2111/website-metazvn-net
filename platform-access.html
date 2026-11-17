@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#faf9f6" />
     <meta
       name="description"
-      content="Mục đích sử dụng API Facebook/Meta, Google và TikTok trong từng sản phẩm META Z VN. Tài liệu công khai cho người dùng và đơn vị xét duyệt."
+      content="Mục đích sử dụng API Facebook/Meta, Google và TikTok trong từng sản phẩm META Z VN, gồm ZPage và Z-ADS. Tài liệu công khai cho người dùng và đơn vị xét duyệt."
     />
     <title>Tích hợp nền tảng & mục đích sử dụng API — META Z VN</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -72,7 +72,7 @@
           <div class="review-overview">
             <a href="#facebook"
               ><img src="/brands/facebook.png" alt="Logo Facebook" /><span>01 / META</span><strong>Facebook</strong
-              ><small>Pages · Messenger · CAPI</small><b>↗</b></a
+              ><small>Pages · Messenger · Ads · CAPI</small><b>↗</b></a
             >
             <a href="#google"
               ><span class="review-google-logo"><img src="/brands/google-g.png" alt="Logo Google" /></span><span>02 / GOOGLE</span><strong>Google</strong
@@ -96,6 +96,8 @@
             <a class="access-map-row" href="#events" role="listitem"><span class="access-map-product">AOI</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Events API cho chuyển đổi đủ điều kiện</span><span class="access-map-status">Theo cấu hình</span><b>↗</b></a>
             <a class="access-map-row" href="#events" role="listitem"><span class="access-map-product">AOI</span><span class="access-map-platform"><img src="/brands/facebook.png" alt="" /> Meta / Facebook</span><span class="access-map-purpose">Conversions API cho chuyển đổi đủ điều kiện</span><span class="access-map-status">Theo cấu hình</span><b>↗</b></a>
             <a class="access-map-row" href="#messaging" role="listitem"><span class="access-map-product">ZPage</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Business Messaging</span><span class="access-map-status pending">Đang xin xét duyệt</span><b>↗</b></a>
+            <a class="access-map-row" href="#zads" role="listitem"><span class="access-map-product">Z-ADS</span><span class="access-map-platform"><img src="/brands/facebook.png" alt="" /> Meta / Facebook</span><span class="access-map-purpose">Marketing API cho tài khoản quảng cáo được ủy quyền</span><span class="access-map-status pending">Thử nghiệm</span><b>↗</b></a>
+            <a class="access-map-row" href="#zads" role="listitem"><span class="access-map-product">Z-ADS</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Business API cho tài khoản quảng cáo được ủy quyền</span><span class="access-map-status pending">Thử nghiệm</span><b>↗</b></a>
           </div>
           <p class="access-map-footnote">* Connector Facebook đã được phát triển; quyền truy cập thực tế phụ thuộc Meta App Review và quyền của từng người trên Trang.</p>
         </div>
@@ -109,6 +111,7 @@
           ><a href="#google">Google Sign-In & Sheets</a
           ><a href="#ads">TikTokSaleBot / Ads</a
           ><a href="#events">AOI / Events & CAPI</a
+          ><a href="#zads">Z-ADS / Meta & TikTok Ads</a
           ><a href="#khac">Các sản phẩm khác</a
           ><a href="#lien-he">Liên hệ & tài liệu</a>
         </nav>
@@ -146,7 +149,7 @@
             </div>
             <div class="document-callout">
               Hồ sơ công khai này do doanh nghiệp nêu trên công bố, áp dụng cho
-              các sản phẩm ZPage, AOI, TikTokSaleBot, TikMind và MetaZTool. Đơn vị
+              các sản phẩm ZPage, AOI, TikTokSaleBot, TikMind, MetaZTool và Z-ADS. Đơn vị
               xét duyệt cần xác minh một ứng dụng, một quyền API hoặc nhận tài
               khoản kiểm thử vui lòng gửi về
               <a href="mailto:support@metazvn.net">support@metazvn.net</a>.
@@ -183,23 +186,62 @@
                 Trang, rồi cho nhân viên đủ quyền trả lời trong không gian làm
                 việc của doanh nghiệp.
               </p>
+              <p>Connector Facebook của ZPage yêu cầu các quyền sau, mỗi quyền gắn với một tính năng cụ thể:</p>
+              <ul>
+                <li>
+                  <code>pages_show_list</code> — liệt kê các Trang mà quản trị
+                  viên đã chọn khi kết nối, để gắn Trang vào workspace.
+                </li>
+                <li>
+                  <code>pages_manage_metadata</code> — đăng ký webhook cho từng
+                  Trang đã kết nối để ZPage nhận tin nhắn và bình luận mới.
+                </li>
+                <li>
+                  <code>pages_messaging</code> — nhận và trả lời hội thoại
+                  Messenger của Trang; gửi một tin nhắn riêng (private reply) cho
+                  người đã bình luận trên bài viết của Trang.
+                </li>
+                <li>
+                  <code>pages_read_engagement</code> — đọc bài viết của Trang để
+                  hiển thị bình luận cùng bài viết gốc.
+                </li>
+                <li>
+                  <code>pages_read_user_content</code> — đọc bình luận và phản
+                  hồi trên bài viết của Trang, kể cả bài viết dùng để chạy quảng
+                  cáo.
+                </li>
+                <li>
+                  <code>pages_manage_engagement</code> — trả lời, ẩn/bỏ ẩn và
+                  thích bình luận; chỉ xóa những bình luận do chính Trang viết.
+                </li>
+                <li>
+                  <code>business_management</code> — tìm các Trang thuộc Business
+                  Portfolio của doanh nghiệp và sử dụng System User của portfolio
+                  đó.
+                </li>
+              </ul>
               <p>
-                Cấu hình connector hiện yêu cầu
-                <code>pages_show_list</code> để tìm Trang được chọn,
-                <code>pages_messaging</code> cho hội thoại Messenger,
-                <code>pages_manage_metadata</code> để đăng ký webhook,
-                <code>pages_read_engagement</code> cho hoạt động trên Trang và
-                <code>business_management</code> để tìm Trang thuộc Business
-                Portfolio. Phạm vi được cấp và cấp độ truy cập thực tế phụ thuộc
-                Meta App Review, chế độ ứng dụng và quyền của từng người trên
-                Trang.
+                Tin nhắn chỉ được trả lời trong cửa sổ tiêu chuẩn 24 giờ của
+                Messenger. Chỉ khi Meta phê duyệt, nhân viên mới có thể dùng thẻ
+                Human Agent để trả lời trong tối đa 7 ngày, và chỉ cho nội dung do
+                người trực tiếp soạn. ZPage không gửi tin nhắn quảng cáo hay tin
+                nhắn hàng loạt tự động. Tự động hóa duy nhất là các quy tắc tùy
+                chọn do quản trị viên bật cho từng Trang: ẩn bình luận chứa số
+                điện thoại hoặc từ khóa đã cấu hình, và gửi một tin nhắn riêng cho
+                mỗi người bình luận trên mỗi bài viết.
               </p>
               <p>
-                Credential được mã hóa trong ZPage. Ngắt kết nối trong ZPage
-                dừng dùng credential tại ứng dụng; doanh nghiệp cần thu hồi
-                Business Integration hoặc quyền Trang riêng trong Facebook nếu
-                muốn chấm dứt quyền ở phía Meta. Có thể gửi yêu cầu xóa dữ liệu
-                lịch sử qua kênh hỗ trợ.
+                Phạm vi được cấp và cấp độ truy cập thực tế phụ thuộc Meta App
+                Review, chế độ ứng dụng và quyền của từng người trên Trang. Ứng
+                dụng Meta dành cho nhà phát triển dùng cho connector này được đăng
+                ký với tên sản phẩm ZPage.
+              </p>
+              <p>
+                Token được mã hóa trong ZPage. Ngắt kết nối một Trang trong ZPage
+                dừng sử dụng token và xóa hội thoại, bình luận và token của Trang
+                đó khỏi cơ sở dữ liệu đang hoạt động trong vòng 30 ngày. Để chấm
+                dứt cả quyền ở phía Meta, doanh nghiệp gỡ ứng dụng trong phần
+                Business Integration của Facebook.
               </p>
             </div>
             <div class="document-callout">
@@ -334,6 +376,90 @@
               </p>
             </div>
           </section>
+          <section id="zads">
+            <h2>Z-ADS · Meta Marketing API & TikTok Business API</h2>
+            <p>
+              Z-ADS là trung tâm điều khiển quảng cáo dành cho đội ngũ marketing
+              của các doanh nghiệp quản lý tài khoản quảng cáo Meta và TikTok: tài
+              khoản, chiến dịch, nhóm quảng cáo, quảng cáo, ngân sách, báo cáo phân
+              phối, cảnh báo số dư và chi phí trên mỗi đơn hàng tính từ bảng đơn
+              hàng của chính doanh nghiệp. Người dùng là đội ngũ marketing của
+              doanh nghiệp sử dụng Z-ADS (trong giai đoạn thử nghiệm: META Z), đăng
+              nhập bằng Google (chỉ những email nằm trong danh sách cho phép) kèm mã
+              dùng một lần. Vai trò gồm ADMIN, MANAGER và MKT; nhân viên marketing
+              (MKT) chỉ xem chiến dịch của chính mình.
+            </p>
+            <p>
+              <strong>Giai đoạn hiện tại:</strong> Z-ADS đang thử nghiệm nội bộ và
+              chỉ hoạt động trên các tài khoản quảng cáo của chính META Z, thông qua
+              System User và các token được công ty ủy quyền.
+            </p>
+            <p>
+              <strong>Giai đoạn tiếp theo (dự kiến, chưa cung cấp):</strong> doanh
+              nghiệp sẽ tự kết nối tài khoản quảng cáo của mình qua luồng ủy quyền
+              chính thức của Meta (Facebook Login for Business) và TikTok (ủy quyền
+              nhà quảng cáo). Dữ liệu của mỗi doanh nghiệp được giữ trong workspace
+              riêng, chỉ người dùng và vai trò của doanh nghiệp đó nhìn thấy, và
+              doanh nghiệp có thể thu hồi quyền bất kỳ lúc nào trong Meta/TikTok và
+              trong Z-ADS. Bộ quyền và các quy tắc bên dưới giữ nguyên.
+            </p>
+            <div class="access-list">
+              <article class="access-item">
+                <div>
+                  <h3>Meta Marketing API</h3>
+                  <span class="status-label">THỬ NGHIỆM NỘI BỘ</span>
+                </div>
+                <p>
+                  Trong giai đoạn thử nghiệm, Z-ADS chỉ kết nối các tài khoản quảng
+                  cáo thuộc Business Portfolio của META Z qua token System User.
+                </p>
+                <ul>
+                  <li>
+                    <code>ads_read</code> — liệt kê tài khoản quảng cáo cùng số
+                    dư, số tiền đã chi và giới hạn chi tiêu; đọc chiến dịch, nhóm
+                    quảng cáo và quảng cáo với trạng thái, ngân sách, chiến lược
+                    giá thầu và mục tiêu; đọc số liệu insights theo ngày của từng
+                    quảng cáo (chi tiêu, lượt hiển thị, lượt nhấp, số cuộc trò
+                    chuyện qua tin nhắn được bắt đầu); liệt kê các Trang mà tài
+                    khoản quảng cáo có thể quảng bá.
+                  </li>
+                  <li>
+                    <code>ads_management</code> — tạm dừng hoặc kích hoạt chiến
+                    dịch, nhóm quảng cáo và quảng cáo; đổi tên, ngân sách hằng
+                    ngày/trọn đời và giá thầu; xóa chiến dịch.
+                  </li>
+                </ul>
+                <p>
+                  Mọi thao tác ghi đều được xem trước, được một người xác nhận và
+                  ghi vào nhật ký thao tác. Z-ADS không tạo chiến dịch mới trên
+                  Facebook, không truy cập tin nhắn của khách hàng và không gửi sự
+                  kiện chuyển đổi (việc đó thuộc AOI).
+                </p>
+              </article>
+              <article class="access-item">
+                <div>
+                  <h3>TikTok Business API</h3>
+                  <span class="status-label">THỬ NGHIỆM NỘI BỘ</span>
+                </div>
+                <p>
+                  Z-ADS đọc tài khoản nhà quảng cáo, chiến dịch, nhóm quảng cáo,
+                  quảng cáo và báo cáo theo ngày của các nhà quảng cáo được ủy quyền
+                  (trong giai đoạn thử nghiệm: các nhà quảng cáo của META Z). Người
+                  dùng được phân quyền có thể tạm dừng/kích hoạt, thay đổi ngân
+                  sách, nhân bản chiến dịch Smart+ và xóa chiến dịch, với cùng quy
+                  trình xem trước, xác nhận và ghi nhật ký.
+                </p>
+              </article>
+            </div>
+            <div class="document-callout">
+              Dữ liệu Z-ADS của mỗi doanh nghiệp gồm cấu trúc tài khoản quảng cáo
+              và chiến dịch, số liệu phân phối, số dư và bảng đơn hàng của chính
+              doanh nghiệp trên Google Sheets để tính chi phí trên mỗi đơn hàng.
+              Token quảng cáo được mã hóa (AES-256-GCM) và không bao giờ hiển thị
+              trên giao diện. Dữ liệu Z-ADS không được chia sẻ với ZPage và ngược
+              lại. Xem <a href="/privacy#zads">quyền riêng tư</a>.
+            </div>
+          </section>
           <section id="khac">
             <h2>Các sản phẩm khác</h2>
             <p>
@@ -353,8 +479,9 @@
               <a href="mailto:support@metazvn.net">support@metazvn.net</a>.
             </p>
             <p>
-              Xem thêm <a href="/privacy">quyền riêng tư của website</a> và
-              <a href="/data-deletion">quy trình yêu cầu xóa dữ liệu</a>. Với
+              Xem thêm <a href="/privacy">chính sách quyền riêng tư</a>,
+              <a href="/data-deletion">quy trình yêu cầu xóa dữ liệu</a> và
+              <a href="/terms">điều khoản dịch vụ</a>. Với
               TikTok Business Messaging của ZPage, tài liệu chuyên biệt được
               liên kết ở phần ZPage phía trên.
             </p>
@@ -366,7 +493,7 @@
       <div class="shell footer-main">
         <div>
           <a class="footer-brand" href="/">META Z<span>·</span>VN</a>
-          <p>CÔNG TY CỔ PHẦN ĐẦU TƯ META Z · Software systems for digital operations.</p>
+          <p>CÔNG TY CỔ PHẦN ĐẦU TƯ META Z · MST 0109427985<br />Số 166 phố Bồ Đề, Phường Bồ Đề, Quận Long Biên, Hà Nội, Việt Nam<br />Điện thoại: <a href="tel:+84822009374">0822 009 374</a> · <a href="mailto:support@metazvn.net">support@metazvn.net</a></p>
         </div>
         <div>
           <strong>Thông tin</strong><a href="/">Trang chủ</a
@@ -375,6 +502,7 @@
         <div>
           <strong>Chính sách</strong><a href="/privacy">Quyền riêng tư</a
           ><a href="/data-deletion">Xóa dữ liệu</a
+          ><a href="/terms">Điều khoản dịch vụ</a
           ><a href="/tiktok-business-messaging.html">Hồ sơ ZPage</a>
         </div>
         <div>

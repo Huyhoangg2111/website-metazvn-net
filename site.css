@@ -1064,6 +1064,12 @@ h3 {
   margin: 12px 0 0;
   color: #7591ab;
   font-size: 11px;
+  line-height: 1.7;
+}
+.footer-main p a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 .footer-main > div:not(:first-child) {
   display: flex;

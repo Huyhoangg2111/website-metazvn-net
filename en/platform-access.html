@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#faf9f6" />
     <meta
       name="description"
-      content="How META Z VN uses Facebook/Meta, Google and TikTok APIs in each product. Public disclosure for users and platform reviewers."
+      content="How META Z VN uses Facebook/Meta, Google and TikTok APIs in each product, including ZPage and Z-ADS. Public disclosure for users and platform reviewers."
     />
     <title>Platform integrations &amp; API use — META Z VN</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -74,7 +74,7 @@
             <a href="#facebook"
               ><img src="/brands/facebook.png" alt="Facebook logo" /><span>01 / META</span
               ><strong>Facebook</strong
-              ><small>Pages · Messenger · CAPI</small><b>↗</b></a
+              ><small>Pages · Messenger · Ads · CAPI</small><b>↗</b></a
             >
             <a href="#google"
               ><span class="review-google-logo"
@@ -160,6 +160,22 @@
               ><span class="access-map-status pending">Review pending</span
               ><b>↗</b></a
             >
+            <a class="access-map-row" href="#zads" role="listitem"
+              ><span class="access-map-product">Z-ADS</span
+              ><span class="access-map-platform"
+                ><img src="/brands/facebook.png" alt="" /> Meta / Facebook</span
+              ><span class="access-map-purpose"
+                >Marketing API for authorised ad accounts</span
+              ><span class="access-map-status pending">Pilot</span><b>↗</b></a
+            >
+            <a class="access-map-row" href="#zads" role="listitem"
+              ><span class="access-map-product">Z-ADS</span
+              ><span class="access-map-platform"
+                ><img src="/brands/tiktok.png" alt="" /> TikTok</span
+              ><span class="access-map-purpose"
+                >Business API for authorised ad accounts</span
+              ><span class="access-map-status pending">Pilot</span><b>↗</b></a
+            >
           </div>
           <p class="access-map-footnote">
             * The Facebook connector is developed; actual access depends on Meta
@@ -176,6 +192,7 @@
           ><a href="#google">Google Sign-In &amp; Sheets</a
           ><a href="#ads">TikTokSaleBot / Ads</a
           ><a href="#events">AOI / Events &amp; CAPI</a
+          ><a href="#zads">Z-ADS / Meta &amp; TikTok Ads</a
           ><a href="#khac">Other products</a
           ><a href="#lien-he">Contact &amp; documents</a>
         </nav>
@@ -214,7 +231,7 @@
             </div>
             <div class="document-callout">
               This page is published by the company named above, which develops
-              ZPage, AOI, TikTokSaleBot, TikMind and MetaZTool. Reviewers
+              ZPage, AOI, TikTokSaleBot, TikMind, MetaZTool and Z-ADS. Reviewers
               verifying an application, a permission or a data-deletion request
               should use <a href="mailto:support@metazvn.net">support@metazvn.net</a>.
             </div>
@@ -249,23 +266,60 @@
                 Page comments, and lets staff with the right permission reply
                 inside the business workspace.
               </p>
+              <p>ZPage's Facebook connector requests the following permissions, each tied to one feature:</p>
+              <ul>
+                <li>
+                  <code>pages_show_list</code> — lists the Pages the administrator
+                  chose during connection, so they can be added to the workspace.
+                </li>
+                <li>
+                  <code>pages_manage_metadata</code> — subscribes each connected
+                  Page to webhooks so ZPage receives new messages and comments.
+                </li>
+                <li>
+                  <code>pages_messaging</code> — receives and answers the Page's
+                  Messenger conversations, and sends one private reply to a person
+                  who commented on a Page post.
+                </li>
+                <li>
+                  <code>pages_read_engagement</code> — reads the Page's posts so
+                  comments can be shown together with their post.
+                </li>
+                <li>
+                  <code>pages_read_user_content</code> — reads comments and replies
+                  on the Page's posts, including posts used as ads.
+                </li>
+                <li>
+                  <code>pages_manage_engagement</code> — replies to, hides/unhides
+                  and likes comments; deletes only comments the Page itself wrote.
+                </li>
+                <li>
+                  <code>business_management</code> — finds the Pages owned by the
+                  business's Business Portfolio and uses a System User of that
+                  portfolio.
+                </li>
+              </ul>
               <p>
-                The connector configuration currently requests
-                <code>pages_show_list</code> to list the Pages a person manages,
-                <code>pages_messaging</code> for Messenger conversations,
-                <code>pages_manage_metadata</code> to subscribe webhooks,
-                <code>pages_read_engagement</code> for Page engagement data and
-                <code>business_management</code> to read Pages owned by the
-                Business Portfolio. The granted scope and actual access level
-                depend on Meta App Review, the app mode and each person's role on
-                the Page.
+                Messages are only answered within Messenger's standard 24-hour
+                window. Only if Meta approves it, staff may use the Human Agent tag
+                to reply for up to 7 days, and only with replies typed by a person.
+                ZPage does not send promotional or automated bulk messages. The only
+                automation is optional rules an administrator turns on per Page:
+                hiding comments that contain phone numbers or configured keywords,
+                and sending one private reply per commenter per post.
               </p>
               <p>
-                Credentials are stored encrypted inside ZPage. Disconnecting in
-                ZPage stops the app from using the credential; the business must
-                still revoke the Business Integration or the Page-level permission
-                in Facebook to end access on Meta's side. Historical data
-                deletion can be requested through the support channel.
+                The granted scope and actual access level depend on Meta App
+                Review, the app mode and each person's role on the Page. The Meta
+                developer app used for this connector is listed under the product
+                name ZPage.
+              </p>
+              <p>
+                Tokens are stored encrypted inside ZPage. Disconnecting a Page in
+                ZPage stops the token from being used and deletes that Page's
+                conversations, comments and tokens from the active database within
+                30 days. To also end access on Meta's side, the business removes
+                the app from Facebook's Business Integrations settings.
               </p>
             </div>
             <div class="document-callout">
@@ -400,6 +454,87 @@
               </p>
             </div>
           </section>
+          <section id="zads">
+            <h2>Z-ADS · Meta Marketing API &amp; TikTok Business API</h2>
+            <p>
+              Z-ADS is an advertising control center for the marketing teams of
+              businesses that manage Meta and TikTok ad accounts: accounts,
+              campaigns, ad sets/ad groups, ads, budgets, delivery reports, balance
+              alerts and cost per order computed from the business's own order
+              sheet. Its users are the marketing team of the business using Z-ADS
+              (during the pilot: META Z), who sign in with Google (allow-listed
+              emails only) plus a one-time code. Roles are ADMIN, MANAGER and MKT;
+              a marketer (MKT) only sees their own campaigns.
+            </p>
+            <p>
+              <strong>Current stage:</strong> Z-ADS is in internal pilot and
+              operates only on META Z's own ad accounts, through the company's
+              System User and authorised tokens.
+            </p>
+            <p>
+              <strong>Next stage (planned, not yet available):</strong> businesses
+              will connect their own ad accounts through Meta's (Facebook Login for
+              Business) and TikTok's (advertiser authorisation) official
+              authorisation flows. Each business's data is kept in its own
+              workspace, visible only to that business's users and roles, and the
+              business can revoke access at any time in Meta/TikTok and in Z-ADS.
+              The permission set and the rules below stay the same.
+            </p>
+            <div class="access-list">
+              <article class="access-item">
+                <div>
+                  <h3>Meta Marketing API</h3>
+                  <span class="status-label">INTERNAL PILOT</span>
+                </div>
+                <p>
+                  During the pilot, Z-ADS connects only the ad accounts in META Z's
+                  own Business Portfolio, through a System User token.
+                </p>
+                <ul>
+                  <li>
+                    <code>ads_read</code> — lists ad accounts with their balance,
+                    amount spent and spend cap; reads campaigns, ad sets and ads
+                    with status, budget, bid strategy and objective; reads daily
+                    insights per ad (spend, impressions, clicks, messaging
+                    conversations started); lists the Pages an ad account can
+                    promote.
+                  </li>
+                  <li>
+                    <code>ads_management</code> — pauses or activates campaigns, ad
+                    sets and ads; changes name, daily/lifetime budget and bid;
+                    deletes a campaign.
+                  </li>
+                </ul>
+                <p>
+                  Every write is previewed, confirmed by a person and recorded in an
+                  action log. Z-ADS does not create new campaigns on Facebook, does
+                  not access customer messages and does not send conversion events
+                  (that is AOI).
+                </p>
+              </article>
+              <article class="access-item">
+                <div>
+                  <h3>TikTok Business API</h3>
+                  <span class="status-label">INTERNAL PILOT</span>
+                </div>
+                <p>
+                  Z-ADS reads the advertiser accounts, campaigns, ad groups, ads and
+                  daily reporting of the authorised advertisers (during the pilot:
+                  META Z's own advertisers). Authorised users can pause/activate,
+                  change budgets, duplicate Smart+ campaigns and delete campaigns,
+                  with the same preview, confirmation and log.
+                </p>
+              </article>
+            </div>
+            <div class="document-callout">
+              Each business's Z-ADS data consists of ad account and campaign
+              structure, delivery metrics, balances and the business's own order
+              sheet (Google Sheets) used to compute cost per order. Ad tokens are
+              encrypted (AES-256-GCM) and are never shown in the interface. Z-ADS
+              data is not shared with ZPage, and vice versa. See the
+              <a href="/en/privacy#zads">privacy policy</a>.
+            </div>
+          </section>
           <section id="khac">
             <h2>Other products</h2>
             <p>
@@ -418,8 +553,9 @@
               <a href="mailto:support@metazvn.net">support@metazvn.net</a>.
             </p>
             <p>
-              See also the <a href="/en/privacy">website privacy policy</a> and
-              the <a href="/en/data-deletion">data deletion procedure</a>. ZPage's
+              See also the <a href="/en/privacy">privacy policy</a>, the
+              <a href="/en/data-deletion">data deletion procedure</a> and the
+              <a href="/en/terms">terms of service</a>. ZPage's
               TikTok Business Messaging documentation is linked in the ZPage
               section above.
             </p>
@@ -431,7 +567,7 @@
       <div class="shell footer-main">
         <div>
           <a class="footer-brand" href="/">META Z<span>·</span>VN</a>
-          <p>META Z INVESTMENT CORPORATION · Software systems for digital operations.</p>
+          <p>CÔNG TY CỔ PHẦN ĐẦU TƯ META Z (META Z INVESTMENT CORPORATION) · Tax ID 0109427985<br />166 Bồ Đề Street, Bồ Đề Ward, Long Biên District, Hanoi, Vietnam<br />Phone: <a href="tel:+84822009374">+84 822 009 374</a> · <a href="mailto:support@metazvn.net">support@metazvn.net</a></p>
         </div>
         <div>
           <strong>Information</strong><a href="/">Home</a
@@ -440,6 +576,7 @@
         <div>
           <strong>Policies</strong><a href="/en/privacy">Privacy</a
           ><a href="/en/data-deletion">Data deletion</a
+          ><a href="/en/terms">Terms of service</a
           ><a href="/tiktok-business-messaging.html">ZPage profile</a>
         </div>
         <div>
