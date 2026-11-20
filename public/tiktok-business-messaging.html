@@ -4,17 +4,18 @@
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
   <title>ZPage — TikTok Business Messaging Integration | META Z VN</title>
-  <meta name="description" content="Reviewer-facing description of ZPage's planned TikTok Business Messaging API integration, requested permissions, data flow and user controls."/>
+  <meta name="description" content="How ZPage, META Z's in-house customer-service inbox, uses TikTok Business Messaging: requested permissions, data flow, roles, messaging limits and data deletion."/>
+  <link rel="alternate" hreflang="vi" href="/tiktok-business-messaging-vi.html"/>
   <link rel="stylesheet" href="/tiktok-review.css"/>
 </head>
 <body>
-  <header class="top"><div class="wrap brand"><a href="https://www.metazvn.net/">META Z VN</a><small>ZPage · TikTok Business Messaging review</small></div></header>
+  <header class="top"><div class="wrap brand"><a href="https://www.metazvn.net/">META Z VN</a><small>ZPage · TikTok Business Messaging · <a href="/tiktok-business-messaging-vi.html">Tiếng Việt</a></small></div></header>
   <main class="wrap">
     <section class="hero">
       <span class="status">API ACCESS UNDER REVIEW · NOT PRODUCTION ACTIVE</span>
       <h1>ZPage × TikTok Business Messaging</h1>
-      <p class="lead">ZPage is an omnichannel customer-support workspace developed by META Z VN. Businesses explicitly authorize their own TikTok Business Accounts through TikTok's official authorization flow, then assigned staff use ZPage to handle eligible customer conversations from a controlled workspace.</p>
-      <div class="notice"><strong>Important:</strong> This page describes the intended official integration. ZPage does not claim that TikTok Business Messaging access has already been approved. Demo data may be shown to reviewers and is clearly identified as demo/sample data.</div>
+      <p class="lead">ZPage is the in-house customer-service inbox of META Z. Our own staff use it to read and answer messages and comments that customers send to <strong>TikTok accounts owned by META Z and its brands</strong>. ZPage is not offered to other companies and is never used on behalf of another business.</p>
+      <div class="notice"><strong>Status:</strong> the direct-message part of ZPage is built but switched off. It starts working only after TikTok grants Business Messaging to our developer app and the owner of each META Z TikTok account authorizes it again on TikTok's consent screen. This page does not claim that access has been approved.</div>
       <div class="links">
         <a class="button primary" href="/tiktok-business-messaging-privacy.html">Privacy</a>
         <a class="button" href="/tiktok-business-messaging-security.html">Security</a>
@@ -25,80 +26,90 @@
 
     <div class="grid">
       <section class="card">
-        <h2>Product relationship</h2>
-        <p><strong>META Z VN</strong> develops multiple digital products and internal tools. <strong>ZPage</strong> is the product specifically used for the omnichannel customer-support use case described on this page.</p>
-        <p class="muted">Other META Z products, campaign tools, advertising services and internal systems are separate from the ZPage TikTok Business Messaging integration.</p>
+        <h2>Who uses it</h2>
+        <p>Only employees of CÔNG TY CỔ PHẦN ĐẦU TƯ META Z. Each person signs in with a personal account and has one of three roles:</p>
+        <ul>
+          <li><strong>owner</strong> and <strong>admin</strong>: connect and disconnect TikTok accounts, manage staff, delete a customer's data. Multi-factor authentication is mandatory for both.</li>
+          <li><strong>agent</strong>: reads and answers conversations of the TikTok accounts an administrator assigned to them, and nothing else.</li>
+        </ul>
       </section>
       <section class="card">
-        <h2>Primary use case</h2>
-        <p>A business owner or administrator connects a TikTok Business Account to its ZPage workspace. Authorized support agents can view eligible customer Direct Messages and reply to those conversations, subject to TikTok's permissions, messaging limits and capability rules.</p>
+        <h2>What it does with TikTok</h2>
+        <ul>
+          <li>Receives the direct messages customers send to our TikTok accounts and shows them in one inbox, next to the comments on our videos and ads.</li>
+          <li>Lets an assigned staff member answer with text (up to 6,000 characters) or one image (JPG/PNG, up to 3 MB).</li>
+          <li>Shows images and videos customers send by asking TikTok for a temporary link when a staff member opens them; they are not copied to our storage.</li>
+          <li>Shows which Click-to-Message ad or tiktok.me link a customer came from.</li>
+        </ul>
       </section>
     </div>
 
     <section class="card" style="margin-top:18px">
       <h2>End-user flow</h2>
       <ol class="flow">
-        <li>A business user signs in to its own ZPage workspace.</li>
-        <li>An Owner/Admin chooses to connect the business's own TikTok Business Account.</li>
-        <li>TikTok displays the official authorization/consent flow and the business explicitly grants approved permissions.</li>
-        <li>ZPage stores the resulting credentials encrypted on the server and records the actual granted scopes.</li>
-        <li>Eligible Direct Message events are routed to the authorized workspace through the official TikTok Business Messaging webhook/API flow.</li>
-        <li>Assigned support staff view authorized conversations in ZPage's Unified Inbox.</li>
-        <li>When an agent replies, ZPage checks workspace access and the applicable TikTok messaging/capability rules before calling the official send endpoint.</li>
-        <li>The business can disconnect the channel and request deletion of TikTok-derived data.</li>
+        <li>A META Z owner or admin opens ZPage → <em>Kết nối kênh</em> (Connect channel) → <em>Tài khoản TikTok</em> (TikTok account).</li>
+        <li>TikTok shows its official consent screen; the owner of the META Z TikTok account signs in and grants the permissions.</li>
+        <li>ZPage exchanges the code on the server, keeps the tokens encrypted (AES-256-GCM), records the scopes actually granted and checks that the account is a Verified Business Account or has Advanced Access.</li>
+        <li>ZPage registers its webhook for <code>DIRECT_MESSAGE</code> events. A customer writes to our TikTok account first; the message arrives through the signed webhook and appears in the inbox of the staff assigned to that account.</li>
+        <li>A staff member replies. Before anything is sent, ZPage checks the staff member's access to that account and TikTok's messaging limits, then calls TikTok's official send endpoint.</li>
+        <li>An owner or admin can disconnect the account at any time: the token is revoked at TikTok and every conversation, message and customer profile of that account is deleted.</li>
       </ol>
     </section>
 
     <div class="grid">
       <section class="card">
-        <h2>Initial permissions requested</h2>
+        <h2>Permissions requested</h2>
         <h3>Business Messaging Read</h3>
-        <p>Used to display authorized conversations/messages, retrieve supported inbound media and check conversation/account capabilities.</p>
+        <p>To show customers' direct messages to authorized staff, open images that customers attach, read the account's conversation list to recover messages a webhook missed, and check whether a conversation accepts image replies.</p>
         <h3>Business Messaging Send</h3>
-        <p>Used only to let an authorized staff member reply to an eligible customer conversation and send supported media when TikTok allows it.</p>
-        <p class="muted"><strong>Auto Message Setting</strong> will only be requested if/when ZPage ships the corresponding production UI for TikTok welcome messages, suggested questions or chat prompts.</p>
+        <p>To let an authorized staff member reply, with text or one image, to a customer who messaged our TikTok account first.</p>
+        <p class="muted"><strong>Auto Message Setting</strong> is not requested: ZPage has no automatic welcome messages or keyword replies.</p>
       </section>
       <section class="card">
-        <h2>What ZPage does not do</h2>
+        <h2>Messaging rules ZPage enforces</h2>
         <ul>
-          <li>No unsolicited bulk/cold Direct Messaging.</li>
-          <li>No scraping of private TikTok conversations.</li>
-          <li>No sharing of business access tokens between customers.</li>
-          <li>No bypass of TikTok messaging windows, capability checks or rate limits.</li>
-          <li>No impersonation of another business or unauthorized TikTok account.</li>
-          <li>No sale of TikTok conversation data.</li>
+          <li>Never writes first: nothing can be sent in a conversation until the customer has written.</li>
+          <li>At most 10 messages within 48 hours after the customer's latest message.</li>
+          <li>When the customer has not written for more than 48 hours, at most 3 more messages until they write again.</li>
+          <li>The composer shows how many messages are left and is locked when none are.</li>
+          <li>No bulk, broadcast, automated or promotional messages.</li>
+          <li>TikTok's answer stays authoritative: a message TikTok blocks (code 40064) is shown to the staff member as blocked and is not retried.</li>
         </ul>
       </section>
     </div>
 
     <section class="card" style="margin-top:18px">
       <h2>Technical data flow</h2>
-      <p class="code">TikTok Business Account → official OAuth authorization → ZPage encrypted credential storage → TikTok Business Messaging webhook/API → workspace-scoped conversation store → authorized support agent → ZPage policy/access check → TikTok Send API → customer</p>
-      <p>The production implementation uses TikTok API for Business v1.3 endpoints under <code>https://business-api.tiktok.com/open_api/v1.3</code>. TikTok's current Developer Portal documentation is the source of truth for endpoint contracts, permissions and policy limits.</p>
+      <p class="code">Customer DM → TikTok → signed webhook (HMAC-SHA256) → ZPage ingest → encrypted queue → ZPage database → assigned staff member → access and messaging-limit check → TikTok API v1.3 /business/message/send/ → customer</p>
+      <p>All calls go to <code>https://business-api.tiktok.com/open_api/v1.3</code> from our server. Tokens and the App Secret never reach the browser.</p>
     </section>
 
     <div class="grid">
       <section class="card">
-        <h2>Data categories</h2>
+        <h2>Data and retention, in short</h2>
         <ul>
-          <li>Authorized TikTok Business Account identifiers and granted scopes.</li>
-          <li>Conversation/message identifiers and timestamps.</li>
-          <li>Message content and supported media required for the customer-support workflow.</li>
-          <li>Encrypted OAuth access/refresh credentials.</li>
-          <li>Operational request IDs, webhook events, delivery/read state when provided, errors and security/audit metadata.</li>
+          <li>Messages and comments: deleted automatically 180 days after they were sent.</li>
+          <li>Disconnecting an account: token revoked and all of that account's data deleted.</li>
+          <li>Access removed in TikTok or expired: ZPage stops at once and deletes the account's data after 30 days.</li>
+          <li>Details: <a href="/tiktok-business-messaging-privacy.html">privacy notice</a> and <a href="/tiktok-business-messaging-data-deletion.html">data deletion</a>.</li>
         </ul>
       </section>
       <section class="card">
-        <h2>Access control</h2>
-        <p>TikTok data is scoped to the business's ZPage workspace and channel. ZPage's role model separates Owner, Admin, Supervisor, Agent and Viewer access. Provider credentials are server-side and are not exposed to support agents.</p>
+        <h2>What ZPage does not do</h2>
+        <ul>
+          <li>No messaging people who did not write to us first.</li>
+          <li>No access for other companies; no sharing of tokens.</li>
+          <li>No sale of data, no advertising or profiling use, no transfer of TikTok messages to AI providers.</li>
+          <li>No downloading or re-publishing of TikTok videos or images.</li>
+        </ul>
       </section>
     </div>
 
     <section class="card" style="margin-top:18px">
       <h2>Support and privacy contact</h2>
-      <p>Questions about this integration, privacy, security or deletion can be sent to <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
+      <p>Questions about this integration, privacy, security or deletion: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
       <p>Operated by <strong>CÔNG TY CỔ PHẦN ĐẦU TƯ META Z</strong> (META Z INVESTMENT CORPORATION), tax identification number 0109427985, registered at 166 Bồ Đề Street, Bồ Đề Ward, Long Biên District, Hanoi, Vietnam. Legal representative: NGUYỄN QUANG MINH · phone +84 822 009 374.</p>
-      <p class="muted">© 2026 META Z VN. ZPage is a META Z VN product. TikTok is a trademark of its respective owner; this page does not claim partnership or endorsement.</p>
+      <p class="muted">Last updated: November 20, 2026. © 2026 META Z VN. ZPage is a META Z VN product. TikTok is a trademark of its respective owner; this page does not claim partnership or endorsement.</p>
     </section>
   </main>
   <footer class="footer"><div class="wrap"><a href="https://www.metazvn.net/">META Z VN home</a> · <a href="/en/platform-access">API &amp; company profile</a> · <a href="/en/privacy">Website privacy</a> · <a href="/en/data-deletion">Website data deletion</a> · <a href="/en/terms">Website terms</a> · <a href="mailto:support@metazvn.net">support@metazvn.net</a></div></footer>

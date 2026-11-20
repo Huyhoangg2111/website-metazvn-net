@@ -20,7 +20,7 @@ Tạo `.env` từ `.env.example` và cấu hình tối thiểu `JWT_SECRET`, `GO
 - `download.html`, `download.js`: thư viện phần mềm, lấy link phiên bản từ `/api/license/download-links`.
 - `admin.html`, `admin-permissions.html`: quản trị key, tài khoản và quyền sản phẩm.
 - `style.css`, `admin-refresh.css`: giao diện trang quản trị.
-- `public/tiktok-business-messaging*.html`, `public/tiktok-review.css`: trang thông tin xét duyệt tích hợp ZPage.
+- `public/tiktok-business-messaging*.html` (bản tiếng Việt: `*-vi.html`), `public/tiktok-review.css`: trang thông tin xét duyệt tích hợp TikTok của ZPage; CI `.github/workflows/tiktok-review-pages.yml` kiểm tra câu chữ của các trang này.
 - `public/brands/`, `public/visuals/`: logo nền tảng và hình minh họa cho giao diện.
 - `server.js`, `server/`: API Express, xác thực Google, license và SQLite.
 
