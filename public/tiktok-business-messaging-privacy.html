@@ -38,7 +38,7 @@
         <tr><td>Text of messages and comments, message and conversation IDs, times, read receipts</td><td>Webhooks and message lists</td><td>Let staff read and answer; avoid duplicates; show whether the customer has read our reply.</td></tr>
         <tr><td>The Click-to-Message ad (ad ID, ad name, advertiser ID) or tiktok.me link reference a customer came from</td><td>Referral webhooks and conversation list</td><td>Tell staff which ad or link the question is about.</td></tr>
         <tr><td>Images and videos customers send</td><td>Not stored. When a staff member opens one, ZPage asks TikTok for a temporary link (valid 24 hours) and passes the file straight to that staff member's browser.</td><td>Let staff see what the customer sent.</td></tr>
-        <tr><td>Our own videos: ID, caption, thumbnail link, link</td><td><code>/business/video/list/</code></td><td>Show a comment next to the video it was written on.</td></tr>
+        <tr><td>Our own videos: ID, caption, thumbnail link, link</td><td><code>/business/video/list/</code></td><td>Show a comment next to the video it was written on; let staff pick one of our own published videos to share into a direct-message conversation (sent as a TikTok post share, no video file is uploaded).</td></tr>
         <tr><td>Work data our staff create: replies, tags, internal notes, which staff member replied</td><td>ZPage</td><td>Organize customer service.</td></tr>
       </tbody>
     </table>
@@ -53,7 +53,7 @@
     <section class="card">
       <h2>How long we keep it</h2>
       <ul>
-        <li>Messages and comments: deleted automatically <strong>180 days</strong> after they were sent. Customer profiles and video records no longer linked to any conversation are deleted with them.</li>
+        <li>Messages and comments: deleted automatically <strong>2 years (730 days)</strong> after they were sent. Customer profiles and video records no longer linked to any conversation are deleted with them.</li>
         <li>Disconnecting a TikTok account in ZPage: the token is revoked at TikTok and every conversation, message, customer profile and video record of that account is deleted, normally within minutes and in all cases within 30 days.</li>
         <li>If the account owner removes ZPage's access in the TikTok app, or the authorization expires: ZPage stops processing that account at once and deletes all its data automatically after <strong>30 days</strong>.</li>
         <li>Copies of incoming webhooks in the processing queue: 1 hour after processing (3 days if processing failed).</li>

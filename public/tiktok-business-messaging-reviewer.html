@@ -26,7 +26,7 @@
       <li>After authorization, the gear icon <em>Cài đặt kênh</em> (Channel settings) → <em>Tổng quan</em> (Overview) shows the granted scopes and "Tin nhắn: đang nhận và trả lời" (Messages: receiving and answering). Tokens are never displayed.</li>
       <li>From a personal TikTok account, send a message to the test business account. It appears in <em>Hộp thư</em> (Inbox) within seconds. This uses <strong>Business Messaging Read</strong> (webhook <code>DIRECT_MESSAGE</code>, <code>/business/message/content/list/</code> for the sender's name and picture).</li>
       <li>Send an image from the personal account and open it in ZPage: it is fetched on demand through <code>/business/message/media/download/</code> and not stored.</li>
-      <li>Reply with text, then with an image. This uses <strong>Business Messaging Send</strong> (<code>/business/message/send/</code>, <code>/business/message/media/upload/</code>); the image option is checked with <code>/business/message/capabilities/get/</code>.</li>
+      <li>Reply with text, then with an image, then share one of the test business account's own published TikTok videos into the conversation (a <code>SHARE_POST</code> message carrying that post's ID; no video file is uploaded). This uses <strong>Business Messaging Send</strong> (<code>/business/message/send/</code>, <code>/business/message/media/upload/</code>); the image option is checked with <code>/business/message/capabilities/get/</code>.</li>
       <li>Above the message box ZPage shows how many messages are left, for example "Còn gửi được 9/10 tin" (9 of 10 messages left). After 10 messages within 48 hours, or 3 after 48 hours of silence, the box is locked until the customer writes again.</li>
       <li>A conversation started from a Click-to-Message ad shows "Khách đến từ quảng cáo" (Customer came from an ad) with the ad name and ID in the right-hand panel.</li>
       <li>Administrator only: <em>Xóa dữ liệu khách hàng</em> (Delete customer data) in the right-hand panel deletes the customer and all their conversations; <em>Cài đặt</em> → <em>Nhật ký</em> (Settings → Audit log) shows the entry without the customer's name.</li>
@@ -41,7 +41,7 @@
     </section>
     <section class="card">
       <h2>Business Messaging Send</h2>
-      <p><strong>Used for:</strong> a staff member's reply, text or one image, to a customer who wrote first, within TikTok's messaging limits. ZPage sends nothing automatically and nothing in bulk.</p>
+      <p><strong>Used for:</strong> a staff member's reply, text, one image, or a share of a video published on the business's own TikTok account (<code>SHARE_POST</code>), to a customer who wrote first, within TikTok's messaging limits. ZPage sends nothing automatically and nothing in bulk.</p>
     </section>
   </div>
 
@@ -56,7 +56,7 @@
       <li>Only META Z employees use ZPage, only on TikTok accounts META Z owns.</li>
       <li>No first contact, no bulk or automated messages, no Auto Message Setting.</li>
       <li>Agents see only the TikTok accounts assigned to them; tokens stay on the server, encrypted.</li>
-      <li>Messages are deleted after 180 days; a disconnected or revoked account's data is deleted.</li>
+      <li>Messages and comments are deleted after 2 years (730 days); a disconnected or revoked account's data is deleted.</li>
       <li>No TikTok partnership or approval is claimed before approval.</li>
     </ul>
   </section>

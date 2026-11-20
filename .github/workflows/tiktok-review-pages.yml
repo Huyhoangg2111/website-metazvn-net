@@ -37,15 +37,18 @@ jobs:
           grep -q 'does not claim partnership' dist/tiktok-business-messaging.html
           grep -q 'in-house customer-service inbox of META Z' dist/tiktok-business-messaging.html
           grep -q 'owner</strong> and <strong>admin' dist/tiktok-business-messaging.html
-          grep -q '180 days' dist/tiktok-business-messaging-privacy.html
+          grep -q '2 years (730 days)' dist/tiktok-business-messaging-privacy.html
           grep -q '30 days' dist/tiktok-business-messaging-privacy.html
           grep -q 'TikTok-Signature' dist/tiktok-business-messaging-security.html
           grep -q 'Multi-factor authentication (TOTP) is mandatory' dist/tiktok-business-messaging-security.html
           grep -q 'Ngắt kết nối' dist/tiktok-business-messaging-reviewer.html
           grep -q 'Xóa dữ liệu khách hàng' dist/tiktok-business-messaging-data-deletion.html
           grep -q 'support@metazvn.net' dist/tiktok-business-messaging-data-deletion.html
-          grep -q '180 ngày' dist/tiktok-business-messaging-privacy-vi.html
+          grep -q '2 năm (730 ngày)' dist/tiktok-business-messaging-privacy-vi.html
           grep -q 'Ngắt kết nối và xóa dữ liệu' dist/tiktok-business-messaging-data-deletion-vi.html
+          grep -q 'SHARE_POST' dist/tiktok-business-messaging-reviewer.html
+          grep -q 'SHARE_POST' dist/tiktok-business-messaging-reviewer-vi.html
+          ! grep -l -E '180 days|180 ngày' dist/tiktok-business-messaging*.html
 
           # Wording of the old multi-tenant draft must not come back.
           ! grep -l -E 'Supervisor|Viewer|/setup/tiktok|review mode|Disconnect &amp; revoke token' dist/tiktok-business-messaging*.html

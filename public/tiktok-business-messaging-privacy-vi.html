@@ -38,7 +38,7 @@
         <tr><td>Nội dung tin nhắn, bình luận; mã tin, mã hội thoại; thời gian; trạng thái đã đọc</td><td>Webhook và danh sách tin nhắn</td><td>Để nhân viên đọc và trả lời; chống trùng; biết khách đã đọc trả lời chưa.</td></tr>
         <tr><td>Quảng cáo Click-to-Message (mã quảng cáo, tên quảng cáo, mã nhà quảng cáo) hoặc mã ref của link tiktok.me mà khách bấm vào</td><td>Webhook nguồn giới thiệu và danh sách hội thoại</td><td>Cho nhân viên biết khách hỏi về quảng cáo hay link nào.</td></tr>
         <tr><td>Ảnh, video khách gửi</td><td>Không lưu. Khi nhân viên mở, ZPage xin TikTok link tạm (hiệu lực 24 giờ) và chuyển thẳng tệp tới trình duyệt của nhân viên đó.</td><td>Để nhân viên xem khách gửi gì.</td></tr>
-        <tr><td>Video của chính chúng tôi: mã, chú thích, link ảnh thu nhỏ, link</td><td><code>/business/video/list/</code></td><td>Hiện bình luận cạnh video được bình luận.</td></tr>
+        <tr><td>Video của chính chúng tôi: mã, chú thích, link ảnh thu nhỏ, link</td><td><code>/business/video/list/</code></td><td>Hiện bình luận cạnh video được bình luận; để nhân viên chọn một video đã đăng của chính chúng tôi để chia sẻ vào hội thoại tin nhắn (gửi dưới dạng chia sẻ bài đăng TikTok, không tải tệp video lên).</td></tr>
         <tr><td>Dữ liệu làm việc nhân viên tạo: câu trả lời, thẻ, ghi chú nội bộ, nhân viên nào đã trả lời</td><td>ZPage</td><td>Tổ chức việc chăm sóc khách.</td></tr>
       </tbody>
     </table>
@@ -53,7 +53,7 @@
     <section class="card">
       <h2>Lưu bao lâu</h2>
       <ul>
-        <li>Tin nhắn, bình luận: tự xóa <strong>180 ngày</strong> sau khi gửi. Hồ sơ khách và video không còn gắn với hội thoại nào bị xóa cùng.</li>
+        <li>Tin nhắn, bình luận: tự xóa <strong>2 năm (730 ngày)</strong> sau khi gửi. Hồ sơ khách và video không còn gắn với hội thoại nào bị xóa cùng.</li>
         <li>Ngắt kết nối tài khoản TikTok trong ZPage: thu hồi token tại TikTok và xóa mọi hội thoại, tin nhắn, hồ sơ khách, video của tài khoản đó, thường trong vài phút, chậm nhất 30 ngày.</li>
         <li>Chủ tài khoản gỡ quyền của ZPage trong ứng dụng TikTok, hoặc ủy quyền hết hạn: ZPage ngừng xử lý tài khoản đó ngay và tự xóa toàn bộ dữ liệu của tài khoản sau <strong>30 ngày</strong>.</li>
         <li>Bản sao webhook trong hàng đợi xử lý: 1 giờ sau khi xử lý xong (3 ngày nếu xử lý lỗi).</li>
