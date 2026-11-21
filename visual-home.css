@@ -134,6 +134,7 @@
 .visual-product-small .visual-product-content { min-height: 177px; padding: 24px; }
 .product-number { color: #397fcb; font: 600 9px var(--mono); letter-spacing: .1em; }
 .visual-product h3 { margin: 8px 0 8px; font: 800 27px/1.2 var(--display); letter-spacing: -.04em; }
+.visual-product h3 .product-mark { width: 28px; height: 28px; margin-right: 10px; vertical-align: -3px; }
 .visual-product-small h3 { font-size: 22px; }
 .visual-product p { max-width: 430px; margin: 0; color: #5b6f83; font-size: 12px; line-height: 1.6; }
 .visual-product-content > a { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: #e9f3ff; color: #296ece; font-size: 18px; }

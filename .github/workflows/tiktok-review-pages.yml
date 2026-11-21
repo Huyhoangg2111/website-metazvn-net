@@ -29,8 +29,12 @@ jobs:
             test -f "dist/$page-vi.html"
           done
           test -f dist/tiktok-review.css
+          test -f dist/brands/zchat-logo.svg
+          test -f dist/brands/zchat-mark.svg
 
-          grep -q 'ZPage × TikTok Business Messaging' dist/tiktok-business-messaging.html
+          grep -q 'ZChat × TikTok Business Messaging' dist/tiktok-business-messaging.html
+          grep -q 'ZChat × TikTok Business Messaging' dist/tiktok-business-messaging-vi.html
+          grep -q '/brands/zchat-logo.svg' dist/tiktok-business-messaging.html
           grep -q 'API ACCESS UNDER REVIEW' dist/tiktok-business-messaging.html
           grep -q 'Business Messaging Read' dist/tiktok-business-messaging.html
           grep -q 'Business Messaging Send' dist/tiktok-business-messaging.html
@@ -48,8 +52,11 @@ jobs:
           grep -q 'Ngắt kết nối và xóa dữ liệu' dist/tiktok-business-messaging-data-deletion-vi.html
           grep -q 'SHARE_POST' dist/tiktok-business-messaging-reviewer.html
           grep -q 'SHARE_POST' dist/tiktok-business-messaging-reviewer-vi.html
-          ! grep -l -E '180 days|180 ngày' dist/tiktok-business-messaging*.html
+          ! grep -l -E '180 days|180 ngày' dist/tiktok-business-messaging*.html || exit 1
 
           # Wording of the old multi-tenant draft must not come back.
-          ! grep -l -E 'Supervisor|Viewer|/setup/tiktok|review mode|Disconnect &amp; revoke token' dist/tiktok-business-messaging*.html
-          ! grep -l 'workspace' dist/tiktok-business-messaging*.html
+          ! grep -l -E 'Supervisor|Viewer|/setup/tiktok|review mode|Disconnect &amp; revoke token' dist/tiktok-business-messaging*.html || exit 1
+          ! grep -l 'workspace' dist/tiktok-business-messaging*.html || exit 1
+
+          # The product is called ZChat (formerly ZPage); the old name must not come back.
+          ! grep -rli 'zpage' dist --include='*.html' || exit 1

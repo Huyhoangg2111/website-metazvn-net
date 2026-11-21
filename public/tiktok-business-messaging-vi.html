@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ZPage — Tích hợp TikTok Business Messaging | META Z VN</title>
-  <meta name="description" content="ZPage, hộp thư chăm sóc khách hàng nội bộ của META Z, dùng TikTok Business Messaging thế nào: quyền xin cấp, luồng dữ liệu, vai trò, giới hạn nhắn tin và xóa dữ liệu."/>
+  <title>ZChat — Tích hợp TikTok Business Messaging | META Z VN</title>
+  <meta name="description" content="ZChat, hộp thư chăm sóc khách hàng nội bộ của META Z, dùng TikTok Business Messaging thế nào: quyền xin cấp, luồng dữ liệu, vai trò, giới hạn nhắn tin và xóa dữ liệu."/>
   <link rel="alternate" hreflang="en" href="/tiktok-business-messaging.html"/>
   <link rel="stylesheet" href="/tiktok-review.css"/>
 </head>
 <body>
-  <header class="top"><div class="wrap brand"><a href="https://www.metazvn.net/">META Z VN</a><small>ZPage · TikTok Business Messaging · <a href="/tiktok-business-messaging.html">English</a></small></div></header>
+  <header class="top"><div class="wrap brand"><a href="https://www.metazvn.net/">META Z VN</a><small>ZChat · TikTok Business Messaging · <a href="/tiktok-business-messaging.html">English</a></small></div></header>
   <main class="wrap">
     <section class="hero">
+      <img class="product-logo" src="/brands/zchat-logo.svg" alt="ZChat" width="205" height="59"/>
       <span class="status">ĐANG CHỜ TIKTOK DUYỆT QUYỀN API · CHƯA HOẠT ĐỘNG</span>
-      <h1>ZPage × TikTok Business Messaging</h1>
-      <p class="lead">ZPage là hộp thư chăm sóc khách hàng nội bộ của META Z. Nhân viên của chúng tôi dùng ZPage để đọc và trả lời tin nhắn, bình luận mà khách gửi tới <strong>các tài khoản TikTok do META Z và các thương hiệu của META Z sở hữu</strong>. ZPage không cung cấp cho công ty khác và không bao giờ được dùng thay mặt doanh nghiệp khác.</p>
-      <div class="notice"><strong>Tình trạng:</strong> phần tin nhắn trực tiếp của ZPage đã xây xong nhưng đang tắt. Phần này chỉ chạy khi TikTok cấp quyền Business Messaging cho ứng dụng của chúng tôi và chủ của từng tài khoản TikTok của META Z ủy quyền lại trên trang đồng ý của TikTok. Trang này không khẳng định đã được duyệt.</div>
+      <h1>ZChat × TikTok Business Messaging</h1>
+      <p class="lead">ZChat là hộp thư chăm sóc khách hàng nội bộ của META Z. Nhân viên của chúng tôi dùng ZChat để đọc và trả lời tin nhắn, bình luận mà khách gửi tới <strong>các tài khoản TikTok do META Z và các thương hiệu của META Z sở hữu</strong>. ZChat không cung cấp cho công ty khác và không bao giờ được dùng thay mặt doanh nghiệp khác.</p>
+      <div class="notice"><strong>Tình trạng:</strong> phần tin nhắn trực tiếp của ZChat đã xây xong nhưng đang tắt. Phần này chỉ chạy khi TikTok cấp quyền Business Messaging cho ứng dụng của chúng tôi và chủ của từng tài khoản TikTok của META Z ủy quyền lại trên trang đồng ý của TikTok. Trang này không khẳng định đã được duyệt.</div>
       <div class="links">
         <a class="button primary" href="/tiktok-business-messaging-privacy-vi.html">Quyền riêng tư</a>
         <a class="button" href="/tiktok-business-messaging-security-vi.html">Bảo mật</a>
@@ -34,7 +35,7 @@
         </ul>
       </section>
       <section class="card">
-        <h2>ZPage làm gì với TikTok</h2>
+        <h2>ZChat làm gì với TikTok</h2>
         <ul>
           <li>Nhận tin nhắn khách gửi tới tài khoản TikTok của chúng tôi và hiện trong một hộp thư, cạnh bình luận trên video và quảng cáo.</li>
           <li>Cho nhân viên được giao trả lời bằng chữ (tối đa 6.000 ký tự), một ảnh (JPG/PNG, tối đa 3 MB), hoặc chia sẻ vào hội thoại một video đã đăng trên chính tài khoản TikTok của chúng tôi, dưới dạng bài đăng TikTok (không tải tệp video lên).</li>
@@ -47,11 +48,11 @@
     <section class="card" style="margin-top:18px">
       <h2>Luồng sử dụng</h2>
       <ol class="flow">
-        <li>Chủ sở hữu hoặc quản trị viên của META Z mở ZPage → <em>Kết nối kênh</em> → <em>Tài khoản TikTok</em>.</li>
+        <li>Chủ sở hữu hoặc quản trị viên của META Z mở ZChat → <em>Kết nối kênh</em> → <em>Tài khoản TikTok</em>.</li>
         <li>TikTok hiện trang đồng ý chính thức; chủ tài khoản TikTok của META Z đăng nhập và cấp quyền.</li>
-        <li>ZPage đổi mã trên máy chủ, lưu token dạng mã hóa (AES-256-GCM), ghi lại các quyền thực sự được cấp và kiểm tra tài khoản là Tài khoản doanh nghiệp đã xác minh hoặc có Quyền truy cập nâng cao.</li>
-        <li>ZPage đăng ký webhook sự kiện <code>DIRECT_MESSAGE</code>. Khách nhắn trước cho tài khoản TikTok của chúng tôi; tin về qua webhook có chữ ký và hiện trong hộp thư của nhân viên được giao tài khoản đó.</li>
-        <li>Nhân viên trả lời. Trước khi gửi, ZPage kiểm tra quyền của nhân viên với tài khoản đó và giới hạn nhắn tin của TikTok, rồi gọi API gửi tin chính thức của TikTok.</li>
+        <li>ZChat đổi mã trên máy chủ, lưu token dạng mã hóa (AES-256-GCM), ghi lại các quyền thực sự được cấp và kiểm tra tài khoản là Tài khoản doanh nghiệp đã xác minh hoặc có Quyền truy cập nâng cao.</li>
+        <li>ZChat đăng ký webhook sự kiện <code>DIRECT_MESSAGE</code>. Khách nhắn trước cho tài khoản TikTok của chúng tôi; tin về qua webhook có chữ ký và hiện trong hộp thư của nhân viên được giao tài khoản đó.</li>
+        <li>Nhân viên trả lời. Trước khi gửi, ZChat kiểm tra quyền của nhân viên với tài khoản đó và giới hạn nhắn tin của TikTok, rồi gọi API gửi tin chính thức của TikTok.</li>
         <li>Chủ sở hữu hoặc quản trị viên có thể ngắt kết nối bất cứ lúc nào: token bị thu hồi tại TikTok và mọi hội thoại, tin nhắn, hồ sơ khách của tài khoản đó bị xóa.</li>
       </ol>
     </section>
@@ -63,10 +64,10 @@
         <p>Để hiện tin nhắn của khách cho nhân viên được phân quyền, mở ảnh khách gửi, đọc danh sách hội thoại để lấy lại tin khi webhook bị lỡ, và kiểm tra hội thoại có nhận ảnh trả lời không.</p>
         <h3>Business Messaging Send</h3>
         <p>Để nhân viên được phân quyền trả lời, bằng chữ, một ảnh hoặc chia sẻ một video đã đăng trên chính tài khoản TikTok của chúng tôi, cho khách đã nhắn trước cho tài khoản TikTok của chúng tôi.</p>
-        <p class="muted">Không xin <strong>Auto Message Setting</strong>: ZPage không có tin chào hay trả lời tự động.</p>
+        <p class="muted">Không xin <strong>Auto Message Setting</strong>: ZChat không có tin chào hay trả lời tự động.</p>
       </section>
       <section class="card">
-        <h2>Quy tắc nhắn tin ZPage áp dụng</h2>
+        <h2>Quy tắc nhắn tin ZChat áp dụng</h2>
         <ul>
           <li>Không bao giờ nhắn trước: chưa gửi được gì cho tới khi khách nhắn.</li>
           <li>Tối đa 10 tin trong 48 giờ sau tin gần nhất của khách.</li>
@@ -80,7 +81,7 @@
 
     <section class="card" style="margin-top:18px">
       <h2>Luồng dữ liệu</h2>
-      <p class="code">Tin của khách → TikTok → webhook có chữ ký (HMAC-SHA256) → ZPage nhận → hàng đợi mã hóa → cơ sở dữ liệu ZPage → nhân viên được giao → kiểm tra quyền và giới hạn nhắn tin → TikTok API v1.3 /business/message/send/ → khách</p>
+      <p class="code">Tin của khách → TikTok → webhook có chữ ký (HMAC-SHA256) → ZChat nhận → hàng đợi mã hóa → cơ sở dữ liệu ZChat → nhân viên được giao → kiểm tra quyền và giới hạn nhắn tin → TikTok API v1.3 /business/message/send/ → khách</p>
       <p>Mọi lệnh gọi tới <code>https://business-api.tiktok.com/open_api/v1.3</code> đều đi từ máy chủ. Token và App Secret không bao giờ tới trình duyệt.</p>
     </section>
 
@@ -90,12 +91,12 @@
         <ul>
           <li>Tin nhắn, bình luận: tự xóa 2 năm (730 ngày) sau khi gửi.</li>
           <li>Ngắt kết nối tài khoản: thu hồi token và xóa toàn bộ dữ liệu của tài khoản đó.</li>
-          <li>Bị gỡ quyền trong TikTok hoặc hết hạn ủy quyền: ZPage ngừng ngay và tự xóa dữ liệu của tài khoản sau 30 ngày.</li>
+          <li>Bị gỡ quyền trong TikTok hoặc hết hạn ủy quyền: ZChat ngừng ngay và tự xóa dữ liệu của tài khoản sau 30 ngày.</li>
           <li>Chi tiết: <a href="/tiktok-business-messaging-privacy-vi.html">thông báo quyền riêng tư</a> và <a href="/tiktok-business-messaging-data-deletion-vi.html">xóa dữ liệu</a>.</li>
         </ul>
       </section>
       <section class="card">
-        <h2>ZPage không làm</h2>
+        <h2>ZChat không làm</h2>
         <ul>
           <li>Không nhắn cho người chưa từng nhắn cho chúng tôi.</li>
           <li>Không cho công ty khác truy cập; không chia sẻ token.</li>
@@ -109,7 +110,7 @@
       <h2>Liên hệ</h2>
       <p>Câu hỏi về tích hợp, quyền riêng tư, bảo mật hay xóa dữ liệu: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
       <p>Đơn vị vận hành: <strong>CÔNG TY CỔ PHẦN ĐẦU TƯ META Z</strong>, mã số thuế 0109427985, trụ sở 166 phố Bồ Đề, phường Bồ Đề, quận Long Biên, Hà Nội. Người đại diện theo pháp luật: NGUYỄN QUANG MINH · điện thoại +84 822 009 374.</p>
-      <p class="muted">Cập nhật ngày 20/11/2026. © 2026 META Z VN. ZPage là sản phẩm của META Z VN. TikTok là nhãn hiệu của chủ sở hữu tương ứng; trang này không khẳng định quan hệ đối tác hay sự bảo trợ của TikTok.</p>
+      <p class="muted">Cập nhật ngày 20/11/2026. © 2026 META Z VN. ZChat là sản phẩm của META Z VN. TikTok là nhãn hiệu của chủ sở hữu tương ứng; trang này không khẳng định quan hệ đối tác hay sự bảo trợ của TikTok.</p>
     </section>
   </main>
   <footer class="footer"><div class="wrap"><a href="https://www.metazvn.net/">Trang chủ META Z VN</a> · <a href="/platform-access">API &amp; hồ sơ công ty</a> · <a href="/privacy">Quyền riêng tư website</a> · <a href="/data-deletion">Xóa dữ liệu website</a> · <a href="/terms">Điều khoản</a> · <a href="mailto:support@metazvn.net">support@metazvn.net</a></div></footer>

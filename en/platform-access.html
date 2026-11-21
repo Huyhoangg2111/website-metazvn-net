@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#faf9f6" />
     <meta
       name="description"
-      content="How META Z VN uses Facebook/Meta, Google and TikTok APIs in each product, including ZPage and Z-ADS. Public disclosure for users and platform reviewers."
+      content="How META Z VN uses Facebook/Meta, Google and TikTok APIs in each product, including ZChat and Z-ADS. Public disclosure for users and platform reviewers."
     />
     <title>Platform integrations &amp; API use — META Z VN</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -105,7 +105,7 @@
           </div>
           <div class="access-map" role="list">
             <a class="access-map-row" href="#facebook" role="listitem"
-              ><span class="access-map-product">ZPage</span
+              ><span class="access-map-product">ZChat</span
               ><span class="access-map-platform"
                 ><img src="/brands/facebook.png" alt="" /> Facebook</span
               ><span class="access-map-purpose">Pages, Messenger, comments</span
@@ -153,7 +153,7 @@
               ><span class="access-map-status">Per configuration</span><b>↗</b></a
             >
             <a class="access-map-row" href="#messaging" role="listitem"
-              ><span class="access-map-product">ZPage</span
+              ><span class="access-map-product">ZChat</span
               ><span class="access-map-platform"
                 ><img src="/brands/tiktok.png" alt="" /> TikTok</span
               ><span class="access-map-purpose">Business Messaging</span
@@ -187,8 +187,8 @@
         <nav class="document-nav" aria-label="Contents">
           <strong>CONTENTS</strong><a href="#identity">Company</a
           ><a href="#nguyen-tac">Connection principles</a
-          ><a href="#facebook">ZPage / Facebook</a
-          ><a href="#messaging">ZPage / TikTok Messaging</a
+          ><a href="#facebook">ZChat / Facebook</a
+          ><a href="#messaging">ZChat / TikTok Messaging</a
           ><a href="#google">Google Sign-In &amp; Sheets</a
           ><a href="#ads">TikTokSaleBot / Ads</a
           ><a href="#events">AOI / Events &amp; CAPI</a
@@ -231,7 +231,7 @@
             </div>
             <div class="document-callout">
               This page is published by the company named above, which develops
-              ZPage, AOI, TikTokSaleBot, TikMind, MetaZTool and Z-ADS. Reviewers
+              ZChat, AOI, TikTokSaleBot, TikMind, MetaZTool and Z-ADS. Reviewers
               verifying an application, a permission or a data-deletion request
               should use <a href="mailto:support@metazvn.net">support@metazvn.net</a>.
             </div>
@@ -252,7 +252,7 @@
             </p>
           </section>
           <section id="facebook">
-            <h2>ZPage · Facebook Pages &amp; Messenger</h2>
+            <h2>ZChat · Facebook Pages &amp; Messenger</h2>
             <div class="access-item">
               <div>
                 <h3>Managing conversations on authorized Pages</h3>
@@ -262,11 +262,11 @@
                 A business Owner/Admin selects Facebook Pages for the workspace
                 through Meta OAuth. Staff link their own Facebook accounts and
                 need the appropriate role granted by the business on each Page.
-                ZPage receives webhooks, displays Messenger conversations and
+                ZChat receives webhooks, displays Messenger conversations and
                 Page comments, and lets staff with the right permission reply
                 inside the business workspace.
               </p>
-              <p>ZPage's Facebook connector requests the following permissions, each tied to one feature:</p>
+              <p>ZChat's Facebook connector requests the following permissions, each tied to one feature:</p>
               <ul>
                 <li>
                   <code>pages_show_list</code> — lists the Pages the administrator
@@ -274,7 +274,7 @@
                 </li>
                 <li>
                   <code>pages_manage_metadata</code> — subscribes each connected
-                  Page to webhooks so ZPage receives new messages and comments.
+                  Page to webhooks so ZChat receives new messages and comments.
                 </li>
                 <li>
                   <code>pages_messaging</code> — receives and answers the Page's
@@ -303,7 +303,7 @@
                 Messages are only answered within Messenger's standard 24-hour
                 window. Only if Meta approves it, staff may use the Human Agent tag
                 to reply for up to 7 days, and only with replies typed by a person.
-                ZPage does not send promotional or automated bulk messages. The only
+                ZChat does not send promotional or automated bulk messages. The only
                 automation is optional rules an administrator turns on per Page:
                 hiding comments that contain phone numbers or configured keywords,
                 and sending one private reply per commenter per post.
@@ -312,26 +312,26 @@
                 The granted scope and actual access level depend on Meta App
                 Review, the app mode and each person's role on the Page. The Meta
                 developer app used for this connector is listed under the product
-                name ZPage.
+                name ZChat.
               </p>
               <p>
-                Tokens are stored encrypted inside ZPage. Disconnecting a Page in
-                ZPage stops the token from being used and deletes that Page's
+                Tokens are stored encrypted inside ZChat. Disconnecting a Page in
+                ZChat stops the token from being used and deletes that Page's
                 conversations, comments and tokens from the active database within
                 30 days. To also end access on Meta's side, the business removes
                 the app from Facebook's Business Integrations settings.
               </p>
             </div>
             <div class="document-callout">
-              The Facebook connector belongs to ZPage. metazvn.net publishes the
+              The Facebook connector belongs to ZChat. metazvn.net publishes the
               company profile and support information; authorization itself
-              happens in ZPage's Meta OAuth flow. See the
+              happens in ZChat's Meta OAuth flow. See the
               <a href="/en/privacy">privacy policy</a> and
               <a href="/en/data-deletion">data deletion request</a> pages.
             </div>
           </section>
           <section id="messaging">
-            <h2>ZPage · TikTok Business Messaging</h2>
+            <h2>ZChat · TikTok Business Messaging</h2>
             <div class="access-list">
               <article class="access-item">
                 <div>
@@ -340,8 +340,8 @@
                 </div>
                 <p>
                   META Z connects TikTok accounts owned by META Z and its brands
-                  through TikTok's official authorization flow; ZPage is used only
-                  by META Z employees. ZPage intends to use the
+                  through TikTok's official authorization flow; ZChat is used only
+                  by META Z employees. ZChat intends to use the
                   <strong>Business Messaging Read</strong> permission to show
                   eligible conversations to assigned staff, and
                   <strong>Business Messaging Send</strong> so those staff can
@@ -355,7 +355,7 @@
                   live in production.
                 </p>
                 <a href="/tiktok-business-messaging.html"
-                  >ZPage integration overview ↗</a
+                  >ZChat integration overview ↗</a
                 >
               </article>
             </div>
@@ -426,7 +426,7 @@
                 account together with the sales data the team configures, then
                 sends reports and alerts through Telegram. The purpose is tracking
                 spend, performance and campaign status; ad data is not used for
-                ZPage's customer messaging.
+                ZChat's customer messaging.
               </p>
               <p>
                 The specific permissions and fields depend on the ad account
@@ -534,7 +534,7 @@
               structure, delivery metrics, balances and the business's own order
               sheet (Google Sheets) used to compute cost per order. Ad tokens are
               encrypted (AES-256-GCM) and are never shown in the interface. Z-ADS
-              data is not shared with ZPage, and vice versa. See the
+              data is not shared with ZChat, and vice versa. See the
               <a href="/en/privacy#zads">privacy policy</a>.
             </div>
           </section>
@@ -558,8 +558,8 @@
             <p>
               See also the <a href="/en/privacy">privacy policy</a>, the
               <a href="/en/data-deletion">data deletion procedure</a> and the
-              <a href="/en/terms">terms of service</a>. ZPage's
-              TikTok Business Messaging documentation is linked in the ZPage
+              <a href="/en/terms">terms of service</a>. ZChat's
+              TikTok Business Messaging documentation is linked in the ZChat
               section above.
             </p>
           </section>
@@ -580,7 +580,7 @@
           <strong>Policies</strong><a href="/en/privacy">Privacy</a
           ><a href="/en/data-deletion">Data deletion</a
           ><a href="/en/terms">Terms of service</a
-          ><a href="/tiktok-business-messaging.html">ZPage profile</a>
+          ><a href="/tiktok-business-messaging.html">ZChat profile</a>
         </div>
         <div>
           <strong>Contact</strong

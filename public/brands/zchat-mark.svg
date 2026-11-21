@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="236" viewBox="0 0 236 236" role="img" aria-label="ZChat">
+<title>ZChat</title>
+<g transform="translate(-16 -4) scale(1)">
+<mask id="zc-mark" maskUnits="userSpaceOnUse" x="0" y="0" width="256" height="256">
+<rect width="256" height="256" fill="#FFFFFF"/>
+<path d="M84 82H170L86 174H172" fill="none" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" stroke="#000000"/>
+</mask>
+<path d="M80 16H176A64 64 0 0 1 188.12 17.16A40 40 0 0 0 238.84 67.88A64 64 0 0 1 240 80V176A64 64 0 0 1 176 240H26A10 10 0 0 1 16 230V80A64 64 0 0 1 80 16Z" fill="#007663" mask="url(#zc-mark)"/>
+<circle cx="226" cy="30" r="26" fill="#F5B638"/>
+</g>
+</svg>

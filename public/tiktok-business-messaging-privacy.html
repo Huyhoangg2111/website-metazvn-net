@@ -3,24 +3,25 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ZPage — TikTok Messages and Comments: Privacy Notice | META Z VN</title>
-  <meta name="description" content="What data ZPage receives from TikTok, why, where it is stored, who can see it, how long it is kept and how to have it deleted."/>
+  <title>ZChat — TikTok Messages and Comments: Privacy Notice | META Z VN</title>
+  <meta name="description" content="What data ZChat receives from TikTok, why, where it is stored, who can see it, how long it is kept and how to have it deleted."/>
   <link rel="alternate" hreflang="vi" href="/tiktok-business-messaging-privacy-vi.html"/>
   <link rel="stylesheet" href="/tiktok-review.css"/>
 </head>
 <body>
-<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging.html">← ZPage TikTok integration</a><small>Privacy notice · <a href="/tiktok-business-messaging-privacy-vi.html">Tiếng Việt</a></small></div></header>
+<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging.html">← ZChat TikTok integration</a><small>Privacy notice · <a href="/tiktok-business-messaging-privacy-vi.html">Tiếng Việt</a></small></div></header>
 <main class="wrap">
   <section class="hero">
+      <img class="product-logo" src="/brands/zchat-logo.svg" alt="ZChat" width="205" height="59"/>
     <span class="status">TIKTOK · PRIVACY NOTICE</span>
-    <h1>ZPage — TikTok messages and comments: privacy notice</h1>
-    <p class="lead">This notice covers the data ZPage receives through TikTok API for Business when a TikTok account owned by META Z or one of its brands authorizes ZPage: direct messages that TikTok users send to that account, and comments on its videos. ZPage is used only by META Z employees and is not offered to other companies.</p>
+    <h1>ZChat — TikTok messages and comments: privacy notice</h1>
+    <p class="lead">This notice covers the data ZChat receives through TikTok API for Business when a TikTok account owned by META Z or one of its brands authorizes ZChat: direct messages that TikTok users send to that account, and comments on its videos. ZChat is used only by META Z employees and is not offered to other companies.</p>
   </section>
 
   <div class="grid">
     <section class="card">
       <h2>Who we are</h2>
-      <p>ZPage is operated by CÔNG TY CỔ PHẦN ĐẦU TƯ META Z (META Z INVESTMENT CORPORATION), tax ID 0109427985, 166 Bồ Đề Street, Bồ Đề Ward, Long Biên District, Hanoi, Vietnam ("META Z", "we"). Privacy contact: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
+      <p>ZChat is operated by CÔNG TY CỔ PHẦN ĐẦU TƯ META Z (META Z INVESTMENT CORPORATION), tax ID 0109427985, 166 Bồ Đề Street, Bồ Đề Ward, Long Biên District, Hanoi, Vietnam ("META Z", "we"). Privacy contact: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
     </section>
     <section class="card">
       <h2>Why we use the data</h2>
@@ -37,9 +38,9 @@
         <tr><td>People who message or comment: the identifier TikTok gives them (<code>unique_identifier</code>), username, display name, profile picture link</td><td>Webhooks, conversation and comment lists</td><td>Show staff who they are talking to; keep one person's messages and comments together.</td></tr>
         <tr><td>Text of messages and comments, message and conversation IDs, times, read receipts</td><td>Webhooks and message lists</td><td>Let staff read and answer; avoid duplicates; show whether the customer has read our reply.</td></tr>
         <tr><td>The Click-to-Message ad (ad ID, ad name, advertiser ID) or tiktok.me link reference a customer came from</td><td>Referral webhooks and conversation list</td><td>Tell staff which ad or link the question is about.</td></tr>
-        <tr><td>Images and videos customers send</td><td>Not stored. When a staff member opens one, ZPage asks TikTok for a temporary link (valid 24 hours) and passes the file straight to that staff member's browser.</td><td>Let staff see what the customer sent.</td></tr>
+        <tr><td>Images and videos customers send</td><td>Not stored. When a staff member opens one, ZChat asks TikTok for a temporary link (valid 24 hours) and passes the file straight to that staff member's browser.</td><td>Let staff see what the customer sent.</td></tr>
         <tr><td>Our own videos: ID, caption, thumbnail link, link</td><td><code>/business/video/list/</code></td><td>Show a comment next to the video it was written on; let staff pick one of our own published videos to share into a direct-message conversation (sent as a TikTok post share, no video file is uploaded).</td></tr>
-        <tr><td>Work data our staff create: replies, tags, internal notes, which staff member replied</td><td>ZPage</td><td>Organize customer service.</td></tr>
+        <tr><td>Work data our staff create: replies, tags, internal notes, which staff member replied</td><td>ZChat</td><td>Organize customer service.</td></tr>
       </tbody>
     </table>
   </section>
@@ -47,15 +48,15 @@
   <div class="grid">
     <section class="card">
       <h2>Where it is stored and who can see it</h2>
-      <p>On META Z's dedicated production server for ZPage, on a disk encrypted with AES-256 (LUKS). TikTok tokens and incoming webhooks waiting to be processed are additionally encrypted by the application with AES-256-GCM. All connections use TLS 1.2 or higher.</p>
-      <p>Inside ZPage, staff sign in with personal accounts; owners and administrators must use multi-factor authentication; agents see only the TikTok accounts assigned to them; nobody can see tokens in the interface. Our hosting provider stores the encrypted server but does not use the data. We do not share the data with anyone else, except when Vietnamese law requires it.</p>
+      <p>On META Z's dedicated production server for ZChat, on a disk encrypted with AES-256 (LUKS). TikTok tokens and incoming webhooks waiting to be processed are additionally encrypted by the application with AES-256-GCM. All connections use TLS 1.2 or higher.</p>
+      <p>Inside ZChat, staff sign in with personal accounts; owners and administrators must use multi-factor authentication; agents see only the TikTok accounts assigned to them; nobody can see tokens in the interface. Our hosting provider stores the encrypted server but does not use the data. We do not share the data with anyone else, except when Vietnamese law requires it.</p>
     </section>
     <section class="card">
       <h2>How long we keep it</h2>
       <ul>
         <li>Messages and comments: deleted automatically <strong>2 years (730 days)</strong> after they were sent. Customer profiles and video records no longer linked to any conversation are deleted with them.</li>
-        <li>Disconnecting a TikTok account in ZPage: the token is revoked at TikTok and every conversation, message, customer profile and video record of that account is deleted, normally within minutes and in all cases within 30 days.</li>
-        <li>If the account owner removes ZPage's access in the TikTok app, or the authorization expires: ZPage stops processing that account at once and deletes all its data automatically after <strong>30 days</strong>.</li>
+        <li>Disconnecting a TikTok account in ZChat: the token is revoked at TikTok and every conversation, message, customer profile and video record of that account is deleted, normally within minutes and in all cases within 30 days.</li>
+        <li>If the account owner removes ZChat's access in the TikTok app, or the authorization expires: ZChat stops processing that account at once and deletes all its data automatically after <strong>30 days</strong>.</li>
         <li>Copies of incoming webhooks in the processing queue: 1 hour after processing (3 days if processing failed).</li>
         <li>Encrypted backups: 14 days.</li>
         <li>Security audit log (sign-ins, connections, deletions; no message content): 1 year. Web server access logs: 90 days.</li>
@@ -70,7 +71,7 @@
 
   <section class="card" style="margin-top:18px">
     <h2>Changes</h2>
-    <p>We update this page before any change in how ZPage uses TikTok data.</p>
+    <p>We update this page before any change in how ZChat uses TikTok data.</p>
     <p class="muted">Last updated: November 20, 2026. This page does not claim TikTok approval or partnership.</p>
   </section>
 </main>

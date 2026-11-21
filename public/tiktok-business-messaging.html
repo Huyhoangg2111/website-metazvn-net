@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ZPage — TikTok Business Messaging Integration | META Z VN</title>
-  <meta name="description" content="How ZPage, META Z's in-house customer-service inbox, uses TikTok Business Messaging: requested permissions, data flow, roles, messaging limits and data deletion."/>
+  <title>ZChat — TikTok Business Messaging Integration | META Z VN</title>
+  <meta name="description" content="How ZChat, META Z's in-house customer-service inbox, uses TikTok Business Messaging: requested permissions, data flow, roles, messaging limits and data deletion."/>
   <link rel="alternate" hreflang="vi" href="/tiktok-business-messaging-vi.html"/>
   <link rel="stylesheet" href="/tiktok-review.css"/>
 </head>
 <body>
-  <header class="top"><div class="wrap brand"><a href="https://www.metazvn.net/">META Z VN</a><small>ZPage · TikTok Business Messaging · <a href="/tiktok-business-messaging-vi.html">Tiếng Việt</a></small></div></header>
+  <header class="top"><div class="wrap brand"><a href="https://www.metazvn.net/">META Z VN</a><small>ZChat · TikTok Business Messaging · <a href="/tiktok-business-messaging-vi.html">Tiếng Việt</a></small></div></header>
   <main class="wrap">
     <section class="hero">
+      <img class="product-logo" src="/brands/zchat-logo.svg" alt="ZChat" width="205" height="59"/>
       <span class="status">API ACCESS UNDER REVIEW · NOT PRODUCTION ACTIVE</span>
-      <h1>ZPage × TikTok Business Messaging</h1>
-      <p class="lead">ZPage is the in-house customer-service inbox of META Z. Our own staff use it to read and answer messages and comments that customers send to <strong>TikTok accounts owned by META Z and its brands</strong>. ZPage is not offered to other companies and is never used on behalf of another business.</p>
-      <div class="notice"><strong>Status:</strong> the direct-message part of ZPage is built but switched off. It starts working only after TikTok grants Business Messaging to our developer app and the owner of each META Z TikTok account authorizes it again on TikTok's consent screen. This page does not claim that access has been approved.</div>
+      <h1>ZChat × TikTok Business Messaging</h1>
+      <p class="lead">ZChat is the in-house customer-service inbox of META Z. Our own staff use it to read and answer messages and comments that customers send to <strong>TikTok accounts owned by META Z and its brands</strong>. ZChat is not offered to other companies and is never used on behalf of another business.</p>
+      <div class="notice"><strong>Status:</strong> the direct-message part of ZChat is built but switched off. It starts working only after TikTok grants Business Messaging to our developer app and the owner of each META Z TikTok account authorizes it again on TikTok's consent screen. This page does not claim that access has been approved.</div>
       <div class="links">
         <a class="button primary" href="/tiktok-business-messaging-privacy.html">Privacy</a>
         <a class="button" href="/tiktok-business-messaging-security.html">Security</a>
@@ -47,11 +48,11 @@
     <section class="card" style="margin-top:18px">
       <h2>End-user flow</h2>
       <ol class="flow">
-        <li>A META Z owner or admin opens ZPage → <em>Kết nối kênh</em> (Connect channel) → <em>Tài khoản TikTok</em> (TikTok account).</li>
+        <li>A META Z owner or admin opens ZChat → <em>Kết nối kênh</em> (Connect channel) → <em>Tài khoản TikTok</em> (TikTok account).</li>
         <li>TikTok shows its official consent screen; the owner of the META Z TikTok account signs in and grants the permissions.</li>
-        <li>ZPage exchanges the code on the server, keeps the tokens encrypted (AES-256-GCM), records the scopes actually granted and checks that the account is a Verified Business Account or has Advanced Access.</li>
-        <li>ZPage registers its webhook for <code>DIRECT_MESSAGE</code> events. A customer writes to our TikTok account first; the message arrives through the signed webhook and appears in the inbox of the staff assigned to that account.</li>
-        <li>A staff member replies. Before anything is sent, ZPage checks the staff member's access to that account and TikTok's messaging limits, then calls TikTok's official send endpoint.</li>
+        <li>ZChat exchanges the code on the server, keeps the tokens encrypted (AES-256-GCM), records the scopes actually granted and checks that the account is a Verified Business Account or has Advanced Access.</li>
+        <li>ZChat registers its webhook for <code>DIRECT_MESSAGE</code> events. A customer writes to our TikTok account first; the message arrives through the signed webhook and appears in the inbox of the staff assigned to that account.</li>
+        <li>A staff member replies. Before anything is sent, ZChat checks the staff member's access to that account and TikTok's messaging limits, then calls TikTok's official send endpoint.</li>
         <li>An owner or admin can disconnect the account at any time: the token is revoked at TikTok and every conversation, message and customer profile of that account is deleted.</li>
       </ol>
     </section>
@@ -63,10 +64,10 @@
         <p>To show customers' direct messages to authorized staff, open images that customers attach, read the account's conversation list to recover messages a webhook missed, and check whether a conversation accepts image replies.</p>
         <h3>Business Messaging Send</h3>
         <p>To let an authorized staff member reply, with text, one image or a share of a video published on our own TikTok account, to a customer who messaged our TikTok account first.</p>
-        <p class="muted"><strong>Auto Message Setting</strong> is not requested: ZPage has no automatic welcome messages or keyword replies.</p>
+        <p class="muted"><strong>Auto Message Setting</strong> is not requested: ZChat has no automatic welcome messages or keyword replies.</p>
       </section>
       <section class="card">
-        <h2>Messaging rules ZPage enforces</h2>
+        <h2>Messaging rules ZChat enforces</h2>
         <ul>
           <li>Never writes first: nothing can be sent in a conversation until the customer has written.</li>
           <li>At most 10 messages within 48 hours after the customer's latest message.</li>
@@ -80,7 +81,7 @@
 
     <section class="card" style="margin-top:18px">
       <h2>Technical data flow</h2>
-      <p class="code">Customer DM → TikTok → signed webhook (HMAC-SHA256) → ZPage ingest → encrypted queue → ZPage database → assigned staff member → access and messaging-limit check → TikTok API v1.3 /business/message/send/ → customer</p>
+      <p class="code">Customer DM → TikTok → signed webhook (HMAC-SHA256) → ZChat ingest → encrypted queue → ZChat database → assigned staff member → access and messaging-limit check → TikTok API v1.3 /business/message/send/ → customer</p>
       <p>All calls go to <code>https://business-api.tiktok.com/open_api/v1.3</code> from our server. Tokens and the App Secret never reach the browser.</p>
     </section>
 
@@ -90,12 +91,12 @@
         <ul>
           <li>Messages and comments: deleted automatically 2 years (730 days) after they were sent.</li>
           <li>Disconnecting an account: token revoked and all of that account's data deleted.</li>
-          <li>Access removed in TikTok or expired: ZPage stops at once and deletes the account's data after 30 days.</li>
+          <li>Access removed in TikTok or expired: ZChat stops at once and deletes the account's data after 30 days.</li>
           <li>Details: <a href="/tiktok-business-messaging-privacy.html">privacy notice</a> and <a href="/tiktok-business-messaging-data-deletion.html">data deletion</a>.</li>
         </ul>
       </section>
       <section class="card">
-        <h2>What ZPage does not do</h2>
+        <h2>What ZChat does not do</h2>
         <ul>
           <li>No messaging people who did not write to us first.</li>
           <li>No access for other companies; no sharing of tokens.</li>
@@ -109,7 +110,7 @@
       <h2>Support and privacy contact</h2>
       <p>Questions about this integration, privacy, security or deletion: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
       <p>Operated by <strong>CÔNG TY CỔ PHẦN ĐẦU TƯ META Z</strong> (META Z INVESTMENT CORPORATION), tax identification number 0109427985, registered at 166 Bồ Đề Street, Bồ Đề Ward, Long Biên District, Hanoi, Vietnam. Legal representative: NGUYỄN QUANG MINH · phone +84 822 009 374.</p>
-      <p class="muted">Last updated: November 20, 2026. © 2026 META Z VN. ZPage is a META Z VN product. TikTok is a trademark of its respective owner; this page does not claim partnership or endorsement.</p>
+      <p class="muted">Last updated: November 20, 2026. © 2026 META Z VN. ZChat is a META Z VN product. TikTok is a trademark of its respective owner; this page does not claim partnership or endorsement.</p>
     </section>
   </main>
   <footer class="footer"><div class="wrap"><a href="https://www.metazvn.net/">META Z VN home</a> · <a href="/en/platform-access">API &amp; company profile</a> · <a href="/en/privacy">Website privacy</a> · <a href="/en/data-deletion">Website data deletion</a> · <a href="/en/terms">Website terms</a> · <a href="mailto:support@metazvn.net">support@metazvn.net</a></div></footer>

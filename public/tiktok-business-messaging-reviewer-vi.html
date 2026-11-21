@@ -3,31 +3,32 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ZPage TikTok Business Messaging — Hướng dẫn thẩm định | META Z VN</title>
-  <meta name="description" content="Hướng dẫn từng bước cho người thẩm định của TikTok: mỗi quyền Business Messaging được dùng ở đâu trong ZPage và cách thử kết nối, trả lời, giới hạn và ngắt kết nối."/>
+  <title>ZChat TikTok Business Messaging — Hướng dẫn thẩm định | META Z VN</title>
+  <meta name="description" content="Hướng dẫn từng bước cho người thẩm định của TikTok: mỗi quyền Business Messaging được dùng ở đâu trong ZChat và cách thử kết nối, trả lời, giới hạn và ngắt kết nối."/>
   <link rel="alternate" hreflang="en" href="/tiktok-business-messaging-reviewer.html"/>
   <link rel="stylesheet" href="/tiktok-review.css"/>
 </head>
 <body>
-<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging-vi.html">← Tích hợp TikTok của ZPage</a><small>Hướng dẫn thẩm định · <a href="/tiktok-business-messaging-reviewer.html">English</a></small></div></header>
+<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging-vi.html">← Tích hợp TikTok của ZChat</a><small>Hướng dẫn thẩm định · <a href="/tiktok-business-messaging-reviewer.html">English</a></small></div></header>
 <main class="wrap">
   <section class="hero">
+      <img class="product-logo" src="/brands/zchat-logo.svg" alt="ZChat" width="205" height="59"/>
     <span class="status">HƯỚNG DẪN THẨM ĐỊNH</span>
-    <h1>Cách kiểm tra ZPage</h1>
-    <p class="lead">ZPage là hộp thư chăm sóc khách hàng nội bộ của META Z, giao diện tiếng Việt.</p>
-    <div class="notice"><strong>Thông tin đăng nhập:</strong> địa chỉ ZPage, một tài khoản thẩm định (vai trò <em>agent</em>, chỉ được giao một tài khoản TikTok thử nghiệm của META Z) và, khi cần, buổi demo quyền quản trị được gửi riêng qua TikTok Developer Portal. Mật khẩu không bao giờ đăng trên trang này.</div>
+    <h1>Cách kiểm tra ZChat</h1>
+    <p class="lead">ZChat là hộp thư chăm sóc khách hàng nội bộ của META Z, giao diện tiếng Việt.</p>
+    <div class="notice"><strong>Thông tin đăng nhập:</strong> địa chỉ ZChat, một tài khoản thẩm định (vai trò <em>agent</em>, chỉ được giao một tài khoản TikTok thử nghiệm của META Z) và, khi cần, buổi demo quyền quản trị được gửi riêng qua TikTok Developer Portal. Mật khẩu không bao giờ đăng trên trang này.</div>
   </section>
 
   <section class="card" style="margin-top:18px">
     <h2>Các bước kiểm tra</h2>
     <ol class="flow">
-      <li>Mở địa chỉ ZPage gửi kèm hồ sơ và đăng nhập. Quản trị viên phải nhập thêm mã từ ứng dụng xác thực.</li>
+      <li>Mở địa chỉ ZChat gửi kèm hồ sơ và đăng nhập. Quản trị viên phải nhập thêm mã từ ứng dụng xác thực.</li>
       <li><em>Bảng điều khiển</em> liệt kê các kênh. Chủ sở hữu hoặc quản trị viên kết nối tài khoản TikTok bằng <em>Kết nối kênh</em> → <em>Tài khoản TikTok</em>; trang đồng ý của TikTok mở ra và liệt kê các quyền, gồm đọc và gửi tin nhắn.</li>
       <li>Sau khi ủy quyền, biểu tượng bánh răng <em>Cài đặt kênh</em> → <em>Tổng quan</em> hiện các quyền đã cấp và dòng "Tin nhắn: đang nhận và trả lời". Không hiện token.</li>
       <li>Từ một tài khoản TikTok cá nhân, nhắn cho tài khoản doanh nghiệp thử nghiệm. Tin hiện trong <em>Hộp thư</em> sau vài giây. Bước này dùng <strong>Business Messaging Read</strong> (webhook <code>DIRECT_MESSAGE</code>, <code>/business/message/content/list/</code> để lấy tên và ảnh người nhắn).</li>
-      <li>Gửi một ảnh từ tài khoản cá nhân rồi mở trong ZPage: ảnh được lấy khi cần qua <code>/business/message/media/download/</code> và không lưu lại.</li>
+      <li>Gửi một ảnh từ tài khoản cá nhân rồi mở trong ZChat: ảnh được lấy khi cần qua <code>/business/message/media/download/</code> và không lưu lại.</li>
       <li>Trả lời bằng chữ, rồi bằng ảnh, rồi chia sẻ vào hội thoại một video đã đăng trên chính tài khoản doanh nghiệp thử nghiệm (tin <code>SHARE_POST</code> mang ID của bài đăng đó; không tải tệp video lên). Bước này dùng <strong>Business Messaging Send</strong> (<code>/business/message/send/</code>, <code>/business/message/media/upload/</code>); việc gửi ảnh được kiểm tra trước bằng <code>/business/message/capabilities/get/</code>.</li>
-      <li>Phía trên ô soạn tin, ZPage hiện số tin còn lại, ví dụ "Còn gửi được 9/10 tin". Gửi đủ 10 tin trong 48 giờ, hoặc 3 tin sau 48 giờ khách im lặng, thì ô soạn tin bị khóa tới khi khách nhắn lại.</li>
+      <li>Phía trên ô soạn tin, ZChat hiện số tin còn lại, ví dụ "Còn gửi được 9/10 tin". Gửi đủ 10 tin trong 48 giờ, hoặc 3 tin sau 48 giờ khách im lặng, thì ô soạn tin bị khóa tới khi khách nhắn lại.</li>
       <li>Hội thoại bắt đầu từ quảng cáo Click-to-Message hiện "Khách đến từ quảng cáo" kèm tên và ID quảng cáo ở cột bên phải.</li>
       <li>Chỉ quản trị viên: <em>Xóa dữ liệu khách hàng</em> ở cột bên phải xóa khách cùng mọi hội thoại; <em>Cài đặt</em> → <em>Nhật ký</em> hiện dòng nhật ký không có tên khách.</li>
       <li>Chỉ quản trị viên: <em>Cài đặt kênh</em> → <em>Tổng quan</em> → <strong>Ngắt kết nối</strong> → <em>Ngắt kết nối và xóa dữ liệu</em> thu hồi token tại TikTok và xóa dữ liệu của tài khoản.</li>
@@ -41,7 +42,7 @@
     </section>
     <section class="card">
       <h2>Business Messaging Send</h2>
-      <p><strong>Dùng cho:</strong> câu trả lời của nhân viên, bằng chữ, một ảnh hoặc chia sẻ một video đã đăng trên chính tài khoản TikTok của doanh nghiệp (<code>SHARE_POST</code>), cho khách đã nhắn trước, trong giới hạn nhắn tin của TikTok. ZPage không gửi tự động và không gửi hàng loạt.</p>
+      <p><strong>Dùng cho:</strong> câu trả lời của nhân viên, bằng chữ, một ảnh hoặc chia sẻ một video đã đăng trên chính tài khoản TikTok của doanh nghiệp (<code>SHARE_POST</code>), cho khách đã nhắn trước, trong giới hạn nhắn tin của TikTok. ZChat không gửi tự động và không gửi hàng loạt.</p>
     </section>
   </div>
 
@@ -53,7 +54,7 @@
   <section class="card" style="margin-top:18px">
     <h2>Giới hạn an toàn</h2>
     <ul>
-      <li>Chỉ nhân viên META Z dùng ZPage, chỉ trên tài khoản TikTok META Z sở hữu.</li>
+      <li>Chỉ nhân viên META Z dùng ZChat, chỉ trên tài khoản TikTok META Z sở hữu.</li>
       <li>Không nhắn trước, không gửi hàng loạt hay tự động, không xin Auto Message Setting.</li>
       <li>Nhân viên chỉ thấy tài khoản TikTok được giao; token nằm trên máy chủ, đã mã hóa.</li>
       <li>Tin nhắn, bình luận tự xóa sau 2 năm (730 ngày); dữ liệu của tài khoản bị ngắt hoặc bị gỡ quyền bị xóa.</li>
@@ -73,6 +74,6 @@
     <p class="muted">Cập nhật ngày 20/11/2026.</p>
   </section>
 </main>
-<footer class="footer"><div class="wrap">© 2026 META Z VN · ZPage · <a href="/platform-access">API &amp; hồ sơ công ty</a> · <a href="/privacy">Quyền riêng tư website</a> · <a href="/data-deletion">Xóa dữ liệu website</a> · <a href="/terms">Điều khoản</a></div></footer>
+<footer class="footer"><div class="wrap">© 2026 META Z VN · ZChat · <a href="/platform-access">API &amp; hồ sơ công ty</a> · <a href="/privacy">Quyền riêng tư website</a> · <a href="/data-deletion">Xóa dữ liệu website</a> · <a href="/terms">Điều khoản</a></div></footer>
 </body>
 </html>

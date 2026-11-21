@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ZPage TikTok Business Messaging — Security Overview | META Z VN</title>
-  <meta name="description" content="Security controls of ZPage's TikTok integration: sign-in and roles, OAuth, token storage, webhook verification, encryption, messaging limits and retention."/>
+  <title>ZChat TikTok Business Messaging — Security Overview | META Z VN</title>
+  <meta name="description" content="Security controls of ZChat's TikTok integration: sign-in and roles, OAuth, token storage, webhook verification, encryption, messaging limits and retention."/>
   <link rel="alternate" hreflang="vi" href="/tiktok-business-messaging-security-vi.html"/>
   <link rel="stylesheet" href="/tiktok-review.css"/>
 </head>
 <body>
-<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging.html">← ZPage TikTok integration</a><small>Security overview · <a href="/tiktok-business-messaging-security-vi.html">Tiếng Việt</a></small></div></header>
+<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging.html">← ZChat TikTok integration</a><small>Security overview · <a href="/tiktok-business-messaging-security-vi.html">Tiếng Việt</a></small></div></header>
 <main class="wrap">
   <section class="hero">
+      <img class="product-logo" src="/brands/zchat-logo.svg" alt="ZChat" width="205" height="59"/>
     <span class="status">TIKTOK BUSINESS MESSAGING · SECURITY</span>
-    <h1>Security controls for the ZPage integration</h1>
-    <p class="lead">ZPage is an internal tool of META Z, used by our employees on TikTok accounts that META Z owns. The controls below describe what the ZPage software does and how its production server is configured.</p>
-    <div class="notice"><strong>Review status:</strong> Business Messaging is not active until TikTok grants it to our developer app. Until then ZPage handles only comments; no direct-message data is received.</div>
+    <h1>Security controls for the ZChat integration</h1>
+    <p class="lead">ZChat is an internal tool of META Z, used by our employees on TikTok accounts that META Z owns. The controls below describe what the ZChat software does and how its production server is configured.</p>
+    <div class="notice"><strong>Review status:</strong> Business Messaging is not active until TikTok grants it to our developer app. Until then ZChat handles only comments; no direct-message data is received.</div>
   </section>
 
   <div class="grid">
@@ -68,7 +69,7 @@
       <h2>Encryption and infrastructure</h2>
       <ul>
         <li>All public endpoints use HTTPS with TLS 1.2 or 1.3 only, and HSTS.</li>
-        <li>The database, the queue, uploaded files and backups sit on a disk encrypted with LUKS (AES-256); ZPage refuses to start on an unencrypted data disk.</li>
+        <li>The database, the queue, uploaded files and backups sit on a disk encrypted with LUKS (AES-256); ZChat refuses to start on an unencrypted data disk.</li>
         <li>The database and the queue are reachable only inside the server's private network; only ports 443 and 80 (certificate renewal) are open to the Internet.</li>
         <li>Encrypted backups are made daily and kept 14 days.</li>
       </ul>
