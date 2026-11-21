@@ -3,78 +3,76 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ZPage TikTok Business Messaging — Privacy Disclosure | META Z VN</title>
-  <meta name="description" content="TikTok Business Messaging-specific privacy disclosure for ZPage by META Z VN."/>
+  <title>ZChat — TikTok Messages and Comments: Privacy Notice | META Z VN</title>
+  <meta name="description" content="What data ZChat receives from TikTok, why, where it is stored, who can see it, how long it is kept and how to have it deleted."/>
+  <link rel="alternate" hreflang="vi" href="/tiktok-business-messaging-privacy-vi.html"/>
   <link rel="stylesheet" href="/tiktok-review.css"/>
 </head>
 <body>
-<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging.html">← ZPage TikTok integration</a><small>Privacy disclosure</small></div></header>
+<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging.html">← ZChat TikTok integration</a><small>Privacy notice · <a href="/tiktok-business-messaging-privacy-vi.html">Tiếng Việt</a></small></div></header>
 <main class="wrap">
   <section class="hero">
-    <span class="status">TIKTOK BUSINESS MESSAGING · PRIVACY</span>
-    <h1>How ZPage handles TikTok messaging data</h1>
-    <p class="lead">This disclosure applies specifically to the planned ZPage integration with TikTok API for Business — Business Messaging. It supplements META Z VN's general website/product disclosures and is intentionally limited to this integration.</p>
+      <img class="product-logo" src="/brands/zchat-logo.svg" alt="ZChat" width="205" height="59"/>
+    <span class="status">TIKTOK · PRIVACY NOTICE</span>
+    <h1>ZChat — TikTok messages and comments: privacy notice</h1>
+    <p class="lead">This notice covers the data ZChat receives through TikTok API for Business when a TikTok account owned by META Z or one of its brands authorizes ZChat: direct messages that TikTok users send to that account, and comments on its videos. ZChat is used only by META Z employees and is not offered to other companies.</p>
   </section>
 
   <div class="grid">
     <section class="card">
-      <h2>Authorization first</h2>
-      <p>ZPage processes TikTok Business Messaging data only after a business explicitly authorizes its own TikTok Business Account through TikTok's official authorization flow and TikTok grants the relevant permissions to the ZPage developer application.</p>
+      <h2>Who we are</h2>
+      <p>ZChat is operated by CÔNG TY CỔ PHẦN ĐẦU TƯ META Z (META Z INVESTMENT CORPORATION), tax ID 0109427985, 166 Bồ Đề Street, Bồ Đề Ward, Long Biên District, Hanoi, Vietnam ("META Z", "we"). Privacy contact: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
     </section>
     <section class="card">
-      <h2>Purpose limitation</h2>
-      <p>TikTok messaging data is used to provide the customer-support workflow requested by the connected business: receiving eligible conversations, showing them in a workspace, allowing authorized staff to reply, maintaining delivery/operational state, and securing/auditing the integration.</p>
+      <h2>Why we use the data</h2>
+      <p>Only so that our authorized customer-service staff can read and answer messages and comments sent to our own TikTok accounts. We do not sell this data, use it for advertising or profiling, combine it with other datasets, or send it to AI/LLM providers. We never message a TikTok user who has not messaged us first, and we follow TikTok's messaging limits.</p>
     </section>
   </div>
 
   <section class="card" style="margin-top:18px">
-    <h2>Data we may process</h2>
+    <h2>What we collect</h2>
     <table>
-      <thead><tr><th>Category</th><th>Why it is needed</th></tr></thead>
+      <thead><tr><th>Data</th><th>Source</th><th>Why</th></tr></thead>
       <tbody>
-        <tr><td>TikTok Business Account identifiers and granted scopes</td><td>Connect the correct authorized business/channel and enforce the permissions actually granted.</td></tr>
-        <tr><td>Conversation and message identifiers</td><td>Deduplicate, synchronize, display and reply to authorized customer-support conversations.</td></tr>
-        <tr><td>Message text/content</td><td>Display the customer's message to authorized support staff and maintain conversation history required by the business.</td></tr>
-        <tr><td>Supported image/video/media data or metadata</td><td>Display/download eligible customer-support attachments and send supported media when TikTok allows it.</td></tr>
-        <tr><td>Participant/account display metadata provided by TikTok</td><td>Identify the conversation in the business workspace.</td></tr>
-        <tr><td>Access token and refresh token</td><td>Authenticate official API requests. Credentials are stored encrypted server-side and are not exposed to support agents.</td></tr>
-        <tr><td>Request IDs, webhook events, timestamps, errors and security/audit metadata</td><td>Reliability, troubleshooting, security monitoring, idempotency and compliance evidence.</td></tr>
+        <tr><td>The connected TikTok account: application-specific ID (open_id), display name, username, profile picture link, account type (Verified Business Account / Advanced Access), the permissions granted, access and refresh tokens</td><td>TikTok authorization and <code>/business/get/</code></td><td>Act on behalf of our own account; check it can use Business Messaging. Tokens are encrypted and never shown to anyone.</td></tr>
+        <tr><td>People who message or comment: the identifier TikTok gives them (<code>unique_identifier</code>), username, display name, profile picture link</td><td>Webhooks, conversation and comment lists</td><td>Show staff who they are talking to; keep one person's messages and comments together.</td></tr>
+        <tr><td>Text of messages and comments, message and conversation IDs, times, read receipts</td><td>Webhooks and message lists</td><td>Let staff read and answer; avoid duplicates; show whether the customer has read our reply.</td></tr>
+        <tr><td>The Click-to-Message ad (ad ID, ad name, advertiser ID) or tiktok.me link reference a customer came from</td><td>Referral webhooks and conversation list</td><td>Tell staff which ad or link the question is about.</td></tr>
+        <tr><td>Images and videos customers send</td><td>Not stored. When a staff member opens one, ZChat asks TikTok for a temporary link (valid 24 hours) and passes the file straight to that staff member's browser.</td><td>Let staff see what the customer sent.</td></tr>
+        <tr><td>Our own videos: ID, caption, thumbnail link, link</td><td><code>/business/video/list/</code></td><td>Show a comment next to the video it was written on; let staff pick one of our own published videos to share into a direct-message conversation (sent as a TikTok post share, no video file is uploaded).</td></tr>
+        <tr><td>Work data our staff create: replies, tags, internal notes, which staff member replied</td><td>ZChat</td><td>Organize customer service.</td></tr>
       </tbody>
     </table>
   </section>
 
   <div class="grid">
     <section class="card">
-      <h2>Workspace isolation</h2>
-      <p>ZPage is designed so a customer's TikTok-derived data is associated with that customer's workspace/channel. Another customer workspace must not receive the connected business's messages, credentials or conversation data.</p>
+      <h2>Where it is stored and who can see it</h2>
+      <p>On META Z's dedicated production server for ZChat, on a disk encrypted with AES-256 (LUKS). TikTok tokens and incoming webhooks waiting to be processed are additionally encrypted by the application with AES-256-GCM. All connections use TLS 1.2 or higher.</p>
+      <p>Inside ZChat, staff sign in with personal accounts; owners and administrators must use multi-factor authentication; agents see only the TikTok accounts assigned to them; nobody can see tokens in the interface. Our hosting provider stores the encrypted server but does not use the data. We do not share the data with anyone else, except when Vietnamese law requires it.</p>
     </section>
     <section class="card">
-      <h2>Staff access</h2>
-      <p>Access is role- and workspace-scoped. Business owners/admins control workspace membership and channel access. Provider credentials remain server-side; ordinary agents do not receive raw OAuth tokens.</p>
+      <h2>How long we keep it</h2>
+      <ul>
+        <li>Messages and comments: deleted automatically <strong>2 years (730 days)</strong> after they were sent. Customer profiles and video records no longer linked to any conversation are deleted with them.</li>
+        <li>Disconnecting a TikTok account in ZChat: the token is revoked at TikTok and every conversation, message, customer profile and video record of that account is deleted, normally within minutes and in all cases within 30 days.</li>
+        <li>If the account owner removes ZChat's access in the TikTok app, or the authorization expires: ZChat stops processing that account at once and deletes all its data automatically after <strong>30 days</strong>.</li>
+        <li>Copies of incoming webhooks in the processing queue: 1 hour after processing (3 days if processing failed).</li>
+        <li>Encrypted backups: 14 days.</li>
+        <li>Security audit log (sign-ins, connections, deletions; no message content): 1 year. Web server access logs: 90 days.</li>
+      </ul>
     </section>
   </div>
 
   <section class="card" style="margin-top:18px">
-    <h2>Data sharing and subprocessors</h2>
-    <p>ZPage does not sell TikTok messaging data. Data may be processed by infrastructure/service providers only as necessary to operate ZPage and subject to the applicable business agreements and security controls.</p>
-    <p>If a future ZPage feature sends TikTok message content to an AI/LLM provider, that use must be disclosed, configurable where appropriate, and included in the security/privacy review before production activation. No hidden AI transfer should be added to the TikTok message path.</p>
+    <h2>Your rights</h2>
+    <p>You can ask us to access, export, correct or delete the data we hold about you by writing to <a href="mailto:support@metazvn.net">support@metazvn.net</a>. We verify the request and answer within 30 days. See <a href="/tiktok-business-messaging-data-deletion.html">TikTok data deletion</a> for the steps.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>Retention</h2>
-    <p>ZPage retains TikTok-derived data only for as long as needed to provide the authorized customer-support service, satisfy the connected business's configured/contractual retention requirements, and meet legitimate security/legal obligations.</p>
-    <p class="notice">Before onboarding production TikTok Business Accounts, META Z VN will document and configure the production retention schedule for active message data, raw webhook data, media, audit/security logs and backup lifecycle. ZPage will not claim a fixed retention period here unless that value is actually enforced by the production system.</p>
-  </section>
-
-  <section class="card" style="margin-top:18px">
-    <h2>Disconnect and deletion</h2>
-    <p>When a business disconnects TikTok or requests deletion, ZPage will stop new TikTok processing for that connection, remove active credentials, and apply the deletion/retention process described in the dedicated <a href="/tiktok-business-messaging-data-deletion.html">TikTok data deletion page</a>.</p>
-  </section>
-
-  <section class="card" style="margin-top:18px">
-    <h2>Contact</h2>
-    <p>Privacy or data requests for this integration: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
-    <p class="muted">Last reviewed: August 28, 2026. This page does not claim TikTok approval or partnership.</p>
+    <h2>Changes</h2>
+    <p>We update this page before any change in how ZChat uses TikTok data.</p>
+    <p class="muted">Last updated: November 20, 2026. This page does not claim TikTok approval or partnership.</p>
   </section>
 </main>
 <footer class="footer"><div class="wrap"><a href="/tiktok-business-messaging.html">Integration overview</a> · <a href="/tiktok-business-messaging-security.html">Security</a> · <a href="/tiktok-business-messaging-data-deletion.html">Deletion</a> · <a href="/en/privacy">Website privacy</a> · <a href="/en/terms">Website terms</a> · <a href="/en/platform-access">API &amp; company profile</a></div></footer>

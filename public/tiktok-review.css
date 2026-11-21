@@ -101,6 +101,12 @@ h3 {
 .hero .lead {
   color: #3d4961;
 }
+.product-logo {
+  display: block;
+  width: auto;
+  height: 44px;
+  margin-bottom: 18px;
+}
 .status {
   display: inline-block;
   background: #fff;

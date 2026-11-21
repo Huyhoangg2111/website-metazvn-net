@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#faf9f6" />
     <meta
       name="description"
-      content="Mục đích sử dụng API Facebook/Meta, Google và TikTok trong từng sản phẩm META Z VN, gồm ZPage và Z-ADS. Tài liệu công khai cho người dùng và đơn vị xét duyệt."
+      content="Mục đích sử dụng API Facebook/Meta, Google và TikTok trong từng sản phẩm META Z VN, gồm ZChat và Z-ADS. Tài liệu công khai cho người dùng và đơn vị xét duyệt."
     />
     <title>Tích hợp nền tảng & mục đích sử dụng API — META Z VN</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -89,13 +89,13 @@
         <div class="shell">
           <div class="access-map-heading"><div><span class="section-label">TỔNG QUAN / QUYỀN THEO SẢN PHẨM</span><h2 id="access-map-title">Bản đồ truy cập</h2></div><p>Trạng thái dưới đây mô tả tích hợp trong mã nguồn và cấu hình sản phẩm, không thay thế màn hình cấp quyền chính thức của nền tảng.</p></div>
           <div class="access-map" role="list">
-            <a class="access-map-row" href="#facebook" role="listitem"><span class="access-map-product">ZPage</span><span class="access-map-platform"><img src="/brands/facebook.png" alt="" /> Facebook</span><span class="access-map-purpose">Pages, Messenger, bình luận</span><span class="access-map-status">Đã phát triển*</span><b>↗</b></a>
+            <a class="access-map-row" href="#facebook" role="listitem"><span class="access-map-product">ZChat</span><span class="access-map-platform"><img src="/brands/facebook.png" alt="" /> Facebook</span><span class="access-map-purpose">Pages, Messenger, bình luận</span><span class="access-map-status">Đã phát triển*</span><b>↗</b></a>
             <a class="access-map-row" href="#google" role="listitem"><span class="access-map-product">Website / AOI</span><span class="access-map-platform"><span class="map-google"><img src="/brands/google-g.png" alt="" /></span> Google</span><span class="access-map-purpose">Xác thực quản trị</span><span class="access-map-status">Đang sử dụng</span><b>↗</b></a>
             <a class="access-map-row" href="#google" role="listitem"><span class="access-map-product">TikTokSaleBot / AOI</span><span class="access-map-platform"><span class="map-google"><img src="/brands/google-g.png" alt="" /></span> Google Sheets</span><span class="access-map-purpose">Bảng tính được cấu hình</span><span class="access-map-status">Theo cấu hình</span><b>↗</b></a>
             <a class="access-map-row" href="#ads" role="listitem"><span class="access-map-product">TikTokSaleBot</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Dữ liệu hiệu quả Ads</span><span class="access-map-status">Theo tài khoản</span><b>↗</b></a>
             <a class="access-map-row" href="#events" role="listitem"><span class="access-map-product">AOI</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Events API cho chuyển đổi đủ điều kiện</span><span class="access-map-status">Theo cấu hình</span><b>↗</b></a>
             <a class="access-map-row" href="#events" role="listitem"><span class="access-map-product">AOI</span><span class="access-map-platform"><img src="/brands/facebook.png" alt="" /> Meta / Facebook</span><span class="access-map-purpose">Conversions API cho chuyển đổi đủ điều kiện</span><span class="access-map-status">Theo cấu hình</span><b>↗</b></a>
-            <a class="access-map-row" href="#messaging" role="listitem"><span class="access-map-product">ZPage</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Business Messaging</span><span class="access-map-status pending">Đang xin xét duyệt</span><b>↗</b></a>
+            <a class="access-map-row" href="#messaging" role="listitem"><span class="access-map-product">ZChat</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Business Messaging</span><span class="access-map-status pending">Đang xin xét duyệt</span><b>↗</b></a>
             <a class="access-map-row" href="#zads" role="listitem"><span class="access-map-product">Z-ADS</span><span class="access-map-platform"><img src="/brands/facebook.png" alt="" /> Meta / Facebook</span><span class="access-map-purpose">Marketing API cho tài khoản quảng cáo được ủy quyền</span><span class="access-map-status pending">Thử nghiệm</span><b>↗</b></a>
             <a class="access-map-row" href="#zads" role="listitem"><span class="access-map-product">Z-ADS</span><span class="access-map-platform"><img src="/brands/tiktok.png" alt="" /> TikTok</span><span class="access-map-purpose">Business API cho tài khoản quảng cáo được ủy quyền</span><span class="access-map-status pending">Thử nghiệm</span><b>↗</b></a>
           </div>
@@ -106,8 +106,8 @@
         <nav class="document-nav" aria-label="Mục lục">
           <strong>NỘI DUNG</strong><a href="#identity">Đơn vị vận hành</a
           ><a href="#nguyen-tac">Nguyên tắc kết nối</a
-          ><a href="#facebook">ZPage / Facebook</a
-          ><a href="#messaging">ZPage / TikTok Messaging</a
+          ><a href="#facebook">ZChat / Facebook</a
+          ><a href="#messaging">ZChat / TikTok Messaging</a
           ><a href="#google">Google Sign-In & Sheets</a
           ><a href="#ads">TikTokSaleBot / Ads</a
           ><a href="#events">AOI / Events & CAPI</a
@@ -149,7 +149,7 @@
             </div>
             <div class="document-callout">
               Hồ sơ công khai này do doanh nghiệp nêu trên công bố, áp dụng cho
-              các sản phẩm ZPage, AOI, TikTokSaleBot, TikMind, MetaZTool và Z-ADS. Đơn vị
+              các sản phẩm ZChat, AOI, TikTokSaleBot, TikMind, MetaZTool và Z-ADS. Đơn vị
               xét duyệt cần xác minh một ứng dụng, một quyền API hoặc nhận tài
               khoản kiểm thử vui lòng gửi về
               <a href="mailto:support@metazvn.net">support@metazvn.net</a>.
@@ -172,7 +172,7 @@
             </p>
           </section>
           <section id="facebook">
-            <h2>ZPage · Facebook Pages & Messenger</h2>
+            <h2>ZChat · Facebook Pages & Messenger</h2>
             <div class="access-item">
               <div>
                 <h3>Quản lý hội thoại trên Trang được ủy quyền</h3>
@@ -182,11 +182,11 @@
                 Owner/Admin của doanh nghiệp chọn Facebook Pages cho workspace
                 qua Meta OAuth. Nhân viên liên kết tài khoản Facebook của chính
                 mình và cần được doanh nghiệp cấp quyền phù hợp trên từng Trang.
-                ZPage nhận webhook, hiển thị tin nhắn Messenger và bình luận
+                ZChat nhận webhook, hiển thị tin nhắn Messenger và bình luận
                 Trang, rồi cho nhân viên đủ quyền trả lời trong không gian làm
                 việc của doanh nghiệp.
               </p>
-              <p>Connector Facebook của ZPage yêu cầu các quyền sau, mỗi quyền gắn với một tính năng cụ thể:</p>
+              <p>Connector Facebook của ZChat yêu cầu các quyền sau, mỗi quyền gắn với một tính năng cụ thể:</p>
               <ul>
                 <li>
                   <code>pages_show_list</code> — liệt kê các Trang mà quản trị
@@ -194,7 +194,7 @@
                 </li>
                 <li>
                   <code>pages_manage_metadata</code> — đăng ký webhook cho từng
-                  Trang đã kết nối để ZPage nhận tin nhắn và bình luận mới.
+                  Trang đã kết nối để ZChat nhận tin nhắn và bình luận mới.
                 </li>
                 <li>
                   <code>pages_messaging</code> — nhận và trả lời hội thoại
@@ -224,7 +224,7 @@
                 Tin nhắn chỉ được trả lời trong cửa sổ tiêu chuẩn 24 giờ của
                 Messenger. Chỉ khi Meta phê duyệt, nhân viên mới có thể dùng thẻ
                 Human Agent để trả lời trong tối đa 7 ngày, và chỉ cho nội dung do
-                người trực tiếp soạn. ZPage không gửi tin nhắn quảng cáo hay tin
+                người trực tiếp soạn. ZChat không gửi tin nhắn quảng cáo hay tin
                 nhắn hàng loạt tự động. Tự động hóa duy nhất là các quy tắc tùy
                 chọn do quản trị viên bật cho từng Trang: ẩn bình luận chứa số
                 điện thoại hoặc từ khóa đã cấu hình, và gửi một tin nhắn riêng cho
@@ -234,10 +234,10 @@
                 Phạm vi được cấp và cấp độ truy cập thực tế phụ thuộc Meta App
                 Review, chế độ ứng dụng và quyền của từng người trên Trang. Ứng
                 dụng Meta dành cho nhà phát triển dùng cho connector này được đăng
-                ký với tên sản phẩm ZPage.
+                ký với tên sản phẩm ZChat.
               </p>
               <p>
-                Token được mã hóa trong ZPage. Ngắt kết nối một Trang trong ZPage
+                Token được mã hóa trong ZChat. Ngắt kết nối một Trang trong ZChat
                 dừng sử dụng token và xóa hội thoại, bình luận và token của Trang
                 đó khỏi cơ sở dữ liệu đang hoạt động trong vòng 30 ngày. Để chấm
                 dứt cả quyền ở phía Meta, doanh nghiệp gỡ ứng dụng trong phần
@@ -245,15 +245,15 @@
               </p>
             </div>
             <div class="document-callout">
-              Connector Facebook thuộc sản phẩm ZPage. Website metazvn.net cung
+              Connector Facebook thuộc sản phẩm ZChat. Website metazvn.net cung
               cấp hồ sơ nhận diện và thông tin hỗ trợ; việc cấp quyền diễn ra
-              trong luồng Meta OAuth của ZPage. Xem
+              trong luồng Meta OAuth của ZChat. Xem
               <a href="/privacy">quyền riêng tư</a> và
               <a href="/data-deletion">yêu cầu xóa dữ liệu</a>.
             </div>
           </section>
           <section id="messaging">
-            <h2>ZPage · TikTok Business Messaging</h2>
+            <h2>ZChat · TikTok Business Messaging</h2>
             <div class="access-list">
               <article class="access-item">
                 <div>
@@ -261,12 +261,15 @@
                   <span class="status-label">ĐANG XIN XÉT DUYỆT</span>
                 </div>
                 <p>
-                  Doanh nghiệp kết nối chính TikTok Business Account của mình
-                  qua luồng ủy quyền chính thức. ZPage dự kiến dùng quyền
+                  META Z kết nối các tài khoản TikTok do META Z và các thương hiệu
+                  của META Z sở hữu qua luồng ủy quyền chính thức của TikTok; chỉ
+                  nhân viên META Z dùng ZChat. ZChat dự kiến dùng quyền
                   <strong>Business Messaging Read</strong> để hiển thị hội thoại
                   đủ điều kiện cho nhân viên được phân quyền, và
                   <strong>Business Messaging Send</strong> để họ trả lời khách
-                  hàng theo giới hạn của TikTok.
+                  hàng theo giới hạn của TikTok, bằng chữ, một ảnh hoặc chia sẻ
+                  một video đã đăng trên chính tài khoản TikTok của doanh nghiệp
+                  (không tải tệp video lên).
                 </p>
                 <p>
                   Đây là mô tả tích hợp dự kiến, không phải tuyên bố TikTok đã
@@ -274,7 +277,7 @@
                   môi trường production.
                 </p>
                 <a href="/tiktok-business-messaging.html"
-                  >Tổng quan tích hợp ZPage ↗</a
+                  >Tổng quan tích hợp ZChat ↗</a
                 >
               </article>
             </div>
@@ -347,7 +350,7 @@
                 được cấp quyền với dữ liệu bán hàng do đội ngũ cấu hình, sau đó
                 gửi báo cáo và cảnh báo qua Telegram. Mục đích là theo dõi chi
                 tiêu, hiệu quả và tình trạng chiến dịch; dữ liệu quảng cáo không
-                phục vụ việc nhắn tin khách hàng của ZPage.
+                phục vụ việc nhắn tin khách hàng của ZChat.
               </p>
               <p>
                 Quyền và trường dữ liệu cụ thể phụ thuộc cấu hình tài khoản
@@ -456,7 +459,7 @@
               và chiến dịch, số liệu phân phối, số dư và bảng đơn hàng của chính
               doanh nghiệp trên Google Sheets để tính chi phí trên mỗi đơn hàng.
               Token quảng cáo được mã hóa (AES-256-GCM) và không bao giờ hiển thị
-              trên giao diện. Dữ liệu Z-ADS không được chia sẻ với ZPage và ngược
+              trên giao diện. Dữ liệu Z-ADS không được chia sẻ với ZChat và ngược
               lại. Xem <a href="/privacy#zads">quyền riêng tư</a>.
             </div>
           </section>
@@ -482,8 +485,8 @@
               Xem thêm <a href="/privacy">chính sách quyền riêng tư</a>,
               <a href="/data-deletion">quy trình yêu cầu xóa dữ liệu</a> và
               <a href="/terms">điều khoản dịch vụ</a>. Với
-              TikTok Business Messaging của ZPage, tài liệu chuyên biệt được
-              liên kết ở phần ZPage phía trên.
+              TikTok Business Messaging của ZChat, tài liệu chuyên biệt được
+              liên kết ở phần ZChat phía trên.
             </p>
           </section>
         </div>
@@ -503,7 +506,7 @@
           <strong>Chính sách</strong><a href="/privacy">Quyền riêng tư</a
           ><a href="/data-deletion">Xóa dữ liệu</a
           ><a href="/terms">Điều khoản dịch vụ</a
-          ><a href="/tiktok-business-messaging.html">Hồ sơ ZPage</a>
+          ><a href="/tiktok-business-messaging.html">Hồ sơ ZChat</a>
         </div>
         <div>
           <strong>Liên hệ</strong

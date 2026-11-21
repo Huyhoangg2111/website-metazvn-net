@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#faf9f6" />
     <meta
       name="description"
-      content="META Z VN privacy policy: the website, Facebook Pages &amp; Messenger data in ZPage, advertising data in Z-ADS, retention periods and user rights."
+      content="META Z VN privacy policy: the website, Facebook Pages &amp; Messenger data in ZChat, advertising data in Z-ADS, retention periods and user rights."
     />
     <title>Privacy policy — META Z VN</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -57,11 +57,11 @@
     <main id="main">
       <section class="document-hero">
         <div class="shell">
-          <p class="section-label">POLICY / METAZVN.NET · ZPAGE · Z-ADS</p>
+          <p class="section-label">POLICY / METAZVN.NET · ZCHAT · Z-ADS</p>
           <h1>Privacy</h1>
           <p>
             This page describes the data processed by the metazvn.net website, its
-            administration and licensing system, ZPage's Facebook connector and
+            administration and licensing system, ZChat's Facebook connector and
             the advertising management tool Z-ADS: which data, what it is used for,
             how long it is kept and how to request deletion.
           </p>
@@ -71,7 +71,7 @@
         <nav class="document-nav" aria-label="Contents">
           <strong>CONTENTS</strong><a href="#controller">Company</a
           ><a href="#pham-vi">Scope</a><a href="#du-lieu">Website data</a
-          ><a href="#zpage">ZPage / Facebook</a><a href="#zads">Z-ADS</a
+          ><a href="#zchat">ZChat / Facebook</a><a href="#zchat-tiktok">ZChat / TikTok</a><a href="#zads">Z-ADS</a
           ><a href="#muc-dich">Purposes</a><a href="#chia-se">Sharing &amp; platforms</a
           ><a href="#bao-ve">Protection &amp; storage</a
           ><a href="#luu-giu">Retention &amp; deletion</a
@@ -115,16 +115,10 @@
               operational statistics.
             </p>
             <p>
-              For TikTok Business Messaging data inside ZPage, read the
-              <a href="/tiktok-business-messaging-privacy.html"
-                >ZPage integration's own policy</a
-              >. This document does not replace the policy of an independently
-              operated product.
-            </p>
-            <p>
-              This policy covers the Facebook Pages and Messenger data that ZPage
-              processes within a business's workspace (see
-              <a href="#zpage">ZPage / Facebook</a>) and the advertising data
+              This policy covers the Facebook Pages and Messenger data that ZChat
+              processes (see <a href="#zchat">ZChat / Facebook</a>), the TikTok
+              messages and comments that ZChat processes (see
+              <a href="#zchat-tiktok">ZChat / TikTok</a>) and the advertising data
               processed by Z-ADS (see <a href="#zads">Z-ADS</a>). The purpose of each API
               permission is described on the
               <a href="/en/platform-access#facebook">platform integrations page</a>.
@@ -160,9 +154,9 @@
               </li>
             </ul>
           </section>
-          <section id="zpage">
-            <h2>ZPage · Facebook Pages &amp; Messenger data</h2>
-            <p>When a business connects a Facebook Page to ZPage, ZPage may process:</p>
+          <section id="zchat">
+            <h2>ZChat · Facebook Pages &amp; Messenger data</h2>
+            <p>When a business connects a Facebook Page to ZChat, ZChat may process:</p>
             <ul>
               <li>
                 <strong>Page:</strong> the Page ID, Page name and Page access token
@@ -191,6 +185,36 @@
               advertising or profiling, and not shared with any third party other
               than the infrastructure provider hosting the service. Replies are
               delivered to customers through Meta's platform.
+            </p>
+          </section>
+          <section id="zchat-tiktok">
+            <h2>ZChat · TikTok messages and comments</h2>
+            <p>
+              ZChat is META Z's in-house customer-service inbox, used only by our
+              employees and only on TikTok accounts owned by META Z and its brands.
+              When such an account authorizes ZChat, ZChat processes the direct
+              messages TikTok users send to it and the comments on its videos: the
+              TikTok identifier, username, display name and profile picture link of
+              the sender, the text, message IDs and times, read receipts, and the ad
+              or tiktok.me link a customer came from. Images and videos customers
+              send are not stored; they are fetched from TikTok when a staff member
+              opens them.
+            </p>
+            <ul>
+              <li>Purpose: only to let our authorized staff read and answer them.
+                ZChat never writes first and follows TikTok's messaging limits.</li>
+              <li>Messages and comments are deleted automatically 2 years (730 days)
+                after they were sent.</li>
+              <li>Disconnecting the TikTok account in ZChat revokes the token and
+                deletes all of that account's data; if access is removed in TikTok
+                or expires, the data is deleted automatically after 30 days.</li>
+            </ul>
+            <p>
+              Full details:
+              <a href="/tiktok-business-messaging-privacy.html"
+                >ZChat TikTok privacy notice</a
+              >
+              (<a href="/tiktok-business-messaging-privacy-vi.html">Vietnamese</a>).
             </p>
           </section>
           <section id="zads">
@@ -228,7 +252,7 @@
               with Google (allow-listed emails only) plus a one-time code. Ad tokens
               are encrypted (AES-256-GCM) and are never shown in the interface.
               Z-ADS does not access customer messages. Z-ADS data is not shared with
-              ZPage, and vice versa.
+              ZChat, and vice versa.
             </p>
           </section>
           <section id="muc-dich">
@@ -237,7 +261,7 @@
               We use this data to verify administrative access, issue and check
               licenses, support product usage, display operational reports, handle
               incidents and protect the service. Each product uses data only for
-              the purpose stated in its section. We do not use ZPage's access to
+              the purpose stated in its section. We do not use ZChat's access to
               reach the advertising data of TikTokSaleBot or Z-ADS, or the other
               way around.
             </p>
@@ -249,7 +273,7 @@
               email and the account's role; this flow does not access a person's
               Google Drive or personal Google Sheets. TikTokSaleBot and AOI may use
               service accounts to reach spreadsheets shared with them under their
-              own configuration. ZPage uses Meta OAuth for Facebook
+              own configuration. ZChat uses Meta OAuth for Facebook
               Pages/Messenger. Each flow is described on the
               <a href="/en/platform-access">platform integrations page</a>. Those
               platforms process data under their own policies and consent screens.
@@ -275,11 +299,12 @@
             <h2>Retention and deletion</h2>
             <ul>
               <li>
-                Conversation data is kept while the Page stays connected to the
-                business's workspace.
+                ZChat messages and comments, from Facebook and TikTok, are deleted
+                2 years (730 days) after they were sent; customer profiles left without any
+                conversation are deleted with them.
               </li>
               <li>
-                When a business disconnects a Page in ZPage or removes the app in
+                When a business disconnects a Page in ZChat or removes the app in
                 its Facebook settings, that Page's conversations, comments and
                 tokens are deleted from the active database within 30 days.
               </li>
@@ -335,7 +360,7 @@
           <strong>Policies</strong><a href="/en/privacy">Privacy</a
           ><a href="/en/data-deletion">Data deletion</a
           ><a href="/en/terms">Terms of service</a
-          ><a href="/tiktok-business-messaging.html">ZPage profile</a>
+          ><a href="/tiktok-business-messaging.html">ZChat profile</a>
         </div>
         <div>
           <strong>Contact</strong

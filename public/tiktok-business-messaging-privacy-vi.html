@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>ZChat — Tin nhắn và bình luận TikTok: Thông báo quyền riêng tư | META Z VN</title>
+  <meta name="description" content="ZChat nhận dữ liệu gì từ TikTok, để làm gì, lưu ở đâu, ai được xem, lưu bao lâu và cách yêu cầu xóa."/>
+  <link rel="alternate" hreflang="en" href="/tiktok-business-messaging-privacy.html"/>
+  <link rel="stylesheet" href="/tiktok-review.css"/>
+</head>
+<body>
+<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging-vi.html">← Tích hợp TikTok của ZChat</a><small>Quyền riêng tư · <a href="/tiktok-business-messaging-privacy.html">English</a></small></div></header>
+<main class="wrap">
+  <section class="hero">
+      <img class="product-logo" src="/brands/zchat-logo.svg" alt="ZChat" width="205" height="59"/>
+    <span class="status">TIKTOK · THÔNG BÁO QUYỀN RIÊNG TƯ</span>
+    <h1>ZChat — Tin nhắn và bình luận TikTok: thông báo quyền riêng tư</h1>
+    <p class="lead">Thông báo này áp dụng cho dữ liệu ZChat nhận qua TikTok API for Business khi một tài khoản TikTok của META Z hoặc thương hiệu thuộc META Z ủy quyền cho ZChat: tin nhắn người dùng TikTok gửi tới tài khoản đó và bình luận trên video của tài khoản. Chỉ nhân viên META Z dùng ZChat; ZChat không cung cấp cho công ty khác.</p>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Chúng tôi là ai</h2>
+      <p>ZChat do CÔNG TY CỔ PHẦN ĐẦU TƯ META Z vận hành (MST 0109427985, 166 phố Bồ Đề, phường Bồ Đề, quận Long Biên, Hà Nội; "META Z", "chúng tôi"). Liên hệ về quyền riêng tư: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
+    </section>
+    <section class="card">
+      <h2>Dùng dữ liệu để làm gì</h2>
+      <p>Chỉ để nhân viên chăm sóc khách hàng được phân quyền đọc và trả lời tin nhắn, bình luận gửi tới tài khoản TikTok của chính chúng tôi. Không bán, không dùng cho quảng cáo hay lập hồ sơ, không ghép với dữ liệu khác, không gửi cho nhà cung cấp AI. Không bao giờ nhắn cho người chưa nhắn trước; tuân thủ giới hạn nhắn tin của TikTok.</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Chúng tôi thu thập gì</h2>
+    <table>
+      <thead><tr><th>Dữ liệu</th><th>Nguồn</th><th>Mục đích</th></tr></thead>
+      <tbody>
+        <tr><td>Tài khoản TikTok đã kết nối: mã định danh theo ứng dụng (open_id), tên hiển thị, username, link ảnh đại diện, loại tài khoản (doanh nghiệp đã xác minh / quyền truy cập nâng cao), các quyền đã cấp, access token và refresh token</td><td>Bước ủy quyền của TikTok và <code>/business/get/</code></td><td>Thao tác thay mặt tài khoản của chính chúng tôi; kiểm tra tài khoản dùng được Business Messaging. Token được mã hóa, không ai xem được.</td></tr>
+        <tr><td>Người nhắn tin hoặc bình luận: mã định danh TikTok cấp (<code>unique_identifier</code>), username, tên hiển thị, link ảnh đại diện</td><td>Webhook, danh sách hội thoại và bình luận</td><td>Cho nhân viên biết đang nói chuyện với ai; gom tin nhắn và bình luận của cùng một người.</td></tr>
+        <tr><td>Nội dung tin nhắn, bình luận; mã tin, mã hội thoại; thời gian; trạng thái đã đọc</td><td>Webhook và danh sách tin nhắn</td><td>Để nhân viên đọc và trả lời; chống trùng; biết khách đã đọc trả lời chưa.</td></tr>
+        <tr><td>Quảng cáo Click-to-Message (mã quảng cáo, tên quảng cáo, mã nhà quảng cáo) hoặc mã ref của link tiktok.me mà khách bấm vào</td><td>Webhook nguồn giới thiệu và danh sách hội thoại</td><td>Cho nhân viên biết khách hỏi về quảng cáo hay link nào.</td></tr>
+        <tr><td>Ảnh, video khách gửi</td><td>Không lưu. Khi nhân viên mở, ZChat xin TikTok link tạm (hiệu lực 24 giờ) và chuyển thẳng tệp tới trình duyệt của nhân viên đó.</td><td>Để nhân viên xem khách gửi gì.</td></tr>
+        <tr><td>Video của chính chúng tôi: mã, chú thích, link ảnh thu nhỏ, link</td><td><code>/business/video/list/</code></td><td>Hiện bình luận cạnh video được bình luận; để nhân viên chọn một video đã đăng của chính chúng tôi để chia sẻ vào hội thoại tin nhắn (gửi dưới dạng chia sẻ bài đăng TikTok, không tải tệp video lên).</td></tr>
+        <tr><td>Dữ liệu làm việc nhân viên tạo: câu trả lời, thẻ, ghi chú nội bộ, nhân viên nào đã trả lời</td><td>ZChat</td><td>Tổ chức việc chăm sóc khách.</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Lưu ở đâu, ai được xem</h2>
+      <p>Trên máy chủ production riêng của META Z dành cho ZChat, ổ đĩa mã hóa AES-256 (LUKS). Token TikTok và webhook đang chờ xử lý được ứng dụng mã hóa thêm bằng AES-256-GCM. Mọi kết nối dùng TLS 1.2 trở lên.</p>
+      <p>Trong ZChat, nhân viên đăng nhập bằng tài khoản riêng; chủ sở hữu và quản trị viên bắt buộc xác thực hai lớp; nhân viên chỉ thấy tài khoản TikTok được giao; không ai xem được token trên giao diện. Nhà cung cấp máy chủ chỉ lưu máy chủ đã mã hóa, không sử dụng dữ liệu. Chúng tôi không chia sẻ dữ liệu cho bên nào khác, trừ khi pháp luật Việt Nam yêu cầu.</p>
+    </section>
+    <section class="card">
+      <h2>Lưu bao lâu</h2>
+      <ul>
+        <li>Tin nhắn, bình luận: tự xóa <strong>2 năm (730 ngày)</strong> sau khi gửi. Hồ sơ khách và video không còn gắn với hội thoại nào bị xóa cùng.</li>
+        <li>Ngắt kết nối tài khoản TikTok trong ZChat: thu hồi token tại TikTok và xóa mọi hội thoại, tin nhắn, hồ sơ khách, video của tài khoản đó, thường trong vài phút, chậm nhất 30 ngày.</li>
+        <li>Chủ tài khoản gỡ quyền của ZChat trong ứng dụng TikTok, hoặc ủy quyền hết hạn: ZChat ngừng xử lý tài khoản đó ngay và tự xóa toàn bộ dữ liệu của tài khoản sau <strong>30 ngày</strong>.</li>
+        <li>Bản sao webhook trong hàng đợi xử lý: 1 giờ sau khi xử lý xong (3 ngày nếu xử lý lỗi).</li>
+        <li>Bản sao lưu mã hóa: 14 ngày.</li>
+        <li>Nhật ký bảo mật (đăng nhập, kết nối, xóa; không chứa nội dung tin): 1 năm. Nhật ký truy cập máy chủ web: 90 ngày.</li>
+      </ul>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Quyền của bạn</h2>
+    <p>Bạn có thể yêu cầu xem, xuất, sửa hoặc xóa dữ liệu chúng tôi giữ về bạn qua <a href="mailto:support@metazvn.net">support@metazvn.net</a>. Chúng tôi xác minh và trả lời trong 30 ngày. Các bước ở trang <a href="/tiktok-business-messaging-data-deletion-vi.html">Xóa dữ liệu TikTok</a>.</p>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Thay đổi</h2>
+    <p>Chúng tôi cập nhật trang này trước mọi thay đổi trong cách ZChat dùng dữ liệu TikTok.</p>
+    <p class="muted">Cập nhật ngày 20/11/2026. Trang này không khẳng định đã được TikTok duyệt hay là đối tác của TikTok.</p>
+  </section>
+</main>
+<footer class="footer"><div class="wrap"><a href="/tiktok-business-messaging-vi.html">Tổng quan tích hợp</a> · <a href="/tiktok-business-messaging-security-vi.html">Bảo mật</a> · <a href="/tiktok-business-messaging-data-deletion-vi.html">Xóa dữ liệu</a> · <a href="/privacy">Quyền riêng tư website</a> · <a href="/terms">Điều khoản</a> · <a href="/platform-access">API &amp; hồ sơ công ty</a></div></footer>
+</body>
+</html>

@@ -3,78 +3,53 @@
 <head>
   <meta charset="utf-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1"/>
-  <title>ZPage TikTok Business Messaging — Data Deletion | META Z VN</title>
-  <meta name="description" content="Data deletion and TikTok channel disconnect process for ZPage by META Z VN."/>
+  <title>ZChat — Deleting TikTok Data | META Z VN</title>
+  <meta name="description" content="How TikTok data in ZChat is deleted: disconnecting the account, removing access in TikTok, deleting one customer's data, and automatic deletion."/>
+  <link rel="alternate" hreflang="vi" href="/tiktok-business-messaging-data-deletion-vi.html"/>
   <link rel="stylesheet" href="/tiktok-review.css"/>
 </head>
 <body>
-<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging.html">← ZPage TikTok integration</a><small>Data deletion</small></div></header>
+<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging.html">← ZChat TikTok integration</a><small>Data deletion · <a href="/tiktok-business-messaging-data-deletion-vi.html">Tiếng Việt</a></small></div></header>
 <main class="wrap">
   <section class="hero">
+      <img class="product-logo" src="/brands/zchat-logo.svg" alt="ZChat" width="205" height="59"/>
     <span class="status">TIKTOK BUSINESS MESSAGING · DATA DELETION</span>
-    <h1>Disconnecting TikTok and deleting integration data</h1>
-    <p class="lead">A business that authorizes its TikTok Business Account in ZPage can disconnect the channel and can request deletion of TikTok-derived data associated with its ZPage workspace.</p>
+    <h1>ZChat — deleting TikTok data</h1>
+    <p class="lead">There are four ways TikTok data leaves ZChat. None of them can be undone, and deleted data is never restored from a backup.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>How to disconnect or request deletion</h2>
-    <ol>
-      <li>A ZPage Owner/Admin can use <strong>Disconnect &amp; revoke token</strong> on the TikTok setup page to disconnect the channel connection.</li>
-      <li>For deletion of stored TikTok-derived conversation/message/media data, or if the business cannot access ZPage, email <a href="mailto:support@metazvn.net">support@metazvn.net</a> from an address that can be verified as authorized for the business/workspace.</li>
-      <li>Include the ZPage workspace/business name and the TikTok Business Account identifier or channel information when available. Do <strong>not</strong> email access tokens, refresh tokens, App Secrets or passwords.</li>
-    </ol>
-  </section>
-
-  <div class="grid">
-    <section class="card">
-      <h2>What the implemented disconnect does</h2>
-      <ul>
-        <li>Validates that the requester is an Owner/Admin of the correct ZPage workspace.</li>
-        <li>Attempts to revoke the current TikTok access token through TikTok's official revoke endpoint.</li>
-        <li>Removes the active encrypted access/refresh credential from the ZPage channel record.</li>
-        <li>Clears active access-token expiry and marks the channel DISCONNECTED.</li>
-        <li>Prevents the connection from being treated as an active TikTok channel in normal processing.</li>
-      </ul>
-    </section>
-    <section class="card">
-      <h2>What a deletion request may cover</h2>
-      <ul>
-        <li>TikTok Business Account connection metadata that is no longer required.</li>
-        <li>TikTok-derived conversations/messages stored for the authorized customer-support service.</li>
-        <li>Downloaded/cached TikTok media where it is not required to be retained.</li>
-        <li>Raw webhook/provider payloads beyond the configured operational/security retention requirement.</li>
-      </ul>
-    </section>
-  </div>
-
-  <section class="card" style="margin-top:18px">
-    <h2>Disconnect is not the same as historical-data deletion</h2>
-    <p>The connection-level disconnect immediately removes the active provider credential from ZPage. Historical conversation/message/media deletion is a separate data-lifecycle action because a business may disconnect an integration while still having contractual, support, security or legal reasons to retain some historical records for a defined period.</p>
-    <p>ZPage will not continue normal TikTok messaging after the channel is disconnected.</p>
+    <h2>1. Disconnect the TikTok account in ZChat (owner or admin)</h2>
+    <p>ZChat → <em>Bảng điều khiển</em> (Dashboard) → gear icon <em>Cài đặt kênh</em> (Channel settings) on the TikTok account → tab <em>Tổng quan</em> (Overview) → <strong>Ngắt kết nối</strong> (Disconnect) → confirm <em>Ngắt kết nối và xóa dữ liệu</em> (Disconnect and delete data).</p>
+    <p>ZChat revokes the token at TikTok, removes everyone's access to the account at once and deletes every conversation, message, customer profile and video record of that account in the background, normally within minutes and in all cases within 30 days.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>Security and legal exceptions</h2>
-    <p>Some minimized audit, security, billing or legal records may need to be retained for a limited period where required for fraud prevention, dispute handling, legal compliance or security investigation. Such records must not be used to reactivate normal TikTok messaging after the integration is disconnected.</p>
-    <p>Backup copies age out according to the actual production backup lifecycle rather than being restored into active customer use after deletion.</p>
+    <h2>2. Remove ZChat's access in TikTok</h2>
+    <p>The account owner can remove the app's access from TikTok's own settings (app permissions of the TikTok account; menu names change from time to time). ZChat notices at the next token refresh (access tokens live 24 hours), stops processing the account and shows the date the data will be deleted. If no administrator reconnects it, the account and all its data are deleted automatically <strong>30 days</strong> later.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>Verification</h2>
-    <p>To prevent unauthorized deletion of another customer's information, META Z VN may verify the requester's authority over the relevant ZPage workspace/business before executing a manual deletion request.</p>
+    <h2>3. Delete one customer's data (for a TikTok user who messaged us)</h2>
+    <p>Email <a href="mailto:support@metazvn.net?subject=TikTok%20data%20deletion">support@metazvn.net</a> with the subject "TikTok data deletion", your TikTok username and the META Z TikTok account you messaged. Do not send passwords or tokens.</p>
+    <p>An administrator opens your conversation in ZChat and uses <strong>Xóa dữ liệu khách hàng</strong> (Delete customer data). Your profile, all your conversations on that account, their messages, tags and internal notes are deleted in one step. We confirm within 30 days. You can also ask for a copy of your data or a correction at the same address.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>Retention transparency</h2>
-    <div class="notice">This page intentionally does not promise a numeric deletion/retention SLA until that value is enforced by the production ZPage database, media, logging and backup lifecycle. Where TikTok's security review requires numeric retention values, META Z VN will provide the actual enforced production values rather than an estimate.</div>
+    <h2>4. Automatic deletion</h2>
+    <ul>
+      <li>Messages and comments are deleted 2 years (730 days) after they were sent; customer profiles and video records with no remaining conversation go with them.</li>
+      <li>Copies of incoming webhooks: 1 hour after processing (3 days if processing failed).</li>
+      <li>Encrypted backups are kept 14 days and then deleted.</li>
+    </ul>
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>Contact</h2>
-    <p>Deletion requests and questions: <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
-    <p class="muted">Do not send TikTok credentials or passwords by email.</p>
+    <h2>What we keep after a deletion</h2>
+    <p>Only an audit entry such as "customer data deleted" or "channel disconnected" with the date, the staff member and the number of items deleted, never a customer's name or message content. Audit entries are kept 1 year.</p>
+    <p class="muted">Last updated: November 20, 2026. Questions: <a href="mailto:support@metazvn.net">support@metazvn.net</a>. This page does not claim TikTok approval or partnership.</p>
   </section>
 </main>
-<footer class="footer"><div class="wrap"><a href="/tiktok-business-messaging.html">Integration overview</a> · <a href="/tiktok-business-messaging-privacy.html">Privacy</a> · <a href="/tiktok-business-messaging-security.html">Security</a> · <a href="/en/data-deletion">Website data deletion</a> · <a href="/en/privacy">Website privacy</a> · <a href="/en/terms">Website terms</a></div></footer>
+<footer class="footer"><div class="wrap"><a href="/tiktok-business-messaging.html">Integration overview</a> · <a href="/tiktok-business-messaging-privacy.html">Privacy</a> · <a href="/tiktok-business-messaging-security.html">Security</a> · <a href="/en/data-deletion">Website data deletion</a> · <a href="/en/platform-access">API &amp; company profile</a></div></footer>
 </body>
 </html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>ZChat TikTok Business Messaging — Tổng quan bảo mật | META Z VN</title>
+  <meta name="description" content="Các biện pháp bảo mật của tích hợp TikTok trong ZChat: đăng nhập và phân quyền, OAuth, lưu token, xác thực webhook, mã hóa, giới hạn nhắn tin và thời hạn lưu."/>
+  <link rel="alternate" hreflang="en" href="/tiktok-business-messaging-security.html"/>
+  <link rel="stylesheet" href="/tiktok-review.css"/>
+</head>
+<body>
+<header class="top"><div class="wrap brand"><a href="/tiktok-business-messaging-vi.html">← Tích hợp TikTok của ZChat</a><small>Bảo mật · <a href="/tiktok-business-messaging-security.html">English</a></small></div></header>
+<main class="wrap">
+  <section class="hero">
+      <img class="product-logo" src="/brands/zchat-logo.svg" alt="ZChat" width="205" height="59"/>
+    <span class="status">TIKTOK BUSINESS MESSAGING · BẢO MẬT</span>
+    <h1>Biện pháp bảo mật của tích hợp ZChat</h1>
+    <p class="lead">ZChat là công cụ nội bộ của META Z, do nhân viên của chúng tôi dùng trên các tài khoản TikTok META Z sở hữu. Dưới đây là những gì phần mềm ZChat làm và cách máy chủ production được cấu hình.</p>
+    <div class="notice"><strong>Tình trạng:</strong> Business Messaging chưa hoạt động cho tới khi TikTok cấp quyền cho ứng dụng của chúng tôi. Trước đó ZChat chỉ xử lý bình luận; không nhận dữ liệu tin nhắn nào.</div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Đăng nhập và phân quyền</h2>
+      <ul>
+        <li>Chỉ tài khoản cá nhân; không có trang tự đăng ký. Mật khẩu tối thiểu 10 ký tự, băm bằng argon2id.</li>
+        <li>Sai mật khẩu 5 lần trong 15 phút thì tài khoản bị khóa 15 phút.</li>
+        <li>Xác thực hai lớp (TOTP) bắt buộc với chủ sở hữu và quản trị viên; máy chủ từ chối chạy ở production nếu tắt quy định này.</li>
+        <li>Phiên đăng nhập hết hạn sau 12 giờ không dùng và tối đa 7 ngày.</li>
+        <li>Ba vai trò: owner, admin, agent. Nhân viên (agent) chỉ thấy tài khoản TikTok được giao; chỉ owner và admin được kết nối, ngắt kết nối tài khoản và xóa dữ liệu khách.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Ủy quyền (OAuth)</h2>
+      <ul>
+        <li>Tham số <code>state</code> là giá trị ngẫu nhiên gắn với nhân viên bắt đầu kết nối, lưu 10 phút và chỉ dùng một lần.</li>
+        <li>Luôn hiện lại trang đồng ý (<code>disable_auto_auth=1</code>) để chủ tài khoản thấy mọi quyền.</li>
+        <li>Mã ủy quyền được đổi trên máy chủ; App Secret không bao giờ tới trình duyệt.</li>
+        <li>Ghi lại các quyền thực sự được cấp; tin nhắn chỉ bật khi được cấp cả <code>message.list.read</code> và <code>message.list.send</code> và tài khoản là Tài khoản doanh nghiệp đã xác minh hoặc có Quyền truy cập nâng cao.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Token</h2>
+      <ul>
+        <li>Access token và refresh token được mã hóa AES-256-GCM trước khi lưu; khóa chỉ có trong môi trường máy chủ.</li>
+        <li>Access token (24 giờ) tự làm mới có khóa, không bao giờ hai tiến trình cùng làm mới một tài khoản.</li>
+        <li>Nếu TikTok từ chối làm mới (bị gỡ quyền hoặc hết hạn), tài khoản ngừng hoạt động ngay và dữ liệu bị xóa sau 30 ngày nếu quản trị viên không kết nối lại.</li>
+        <li>Ngắt kết nối thì thu hồi token qua API thu hồi chính thức của TikTok.</li>
+        <li>Token không bao giờ hiện trên giao diện và bị che trong log.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Webhook</h2>
+      <ol>
+        <li>Nội dung thô của yêu cầu được đối chiếu với header <code>TikTok-Signature</code>: HMAC-SHA256 bằng App Secret, so sánh thời gian cố định.</li>
+        <li>Từ chối bản tin ký cách đây hơn 5 phút (chống phát lại).</li>
+        <li>Chỉ xử lý sự kiện của đúng ứng dụng và tài khoản đã kết nối.</li>
+        <li>Bản tin hợp lệ được đưa vào hàng đợi ở dạng mã hóa AES-256-GCM và trả lời ngay; xử lý có tính lặp an toàn, bản tin gửi lại chỉ lưu một lần.</li>
+        <li>Bản sao trong hàng đợi bị xóa 1 giờ sau khi xử lý xong, hoặc 3 ngày nếu lỗi.</li>
+      </ol>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Mã hóa và hạ tầng</h2>
+      <ul>
+        <li>Mọi địa chỉ công khai dùng HTTPS, chỉ TLS 1.2 hoặc 1.3, bật HSTS.</li>
+        <li>Cơ sở dữ liệu, hàng đợi, tệp tải lên và bản sao lưu nằm trên ổ mã hóa LUKS (AES-256); ZChat từ chối khởi động trên ổ dữ liệu không mã hóa.</li>
+        <li>Cơ sở dữ liệu và hàng đợi chỉ truy cập được trong mạng nội bộ của máy chủ; chỉ mở cổng 443 và 80 (gia hạn chứng chỉ) ra Internet.</li>
+        <li>Sao lưu mã hóa hằng ngày, giữ 14 ngày.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Kiểm soát nhắn tin</h2>
+      <ul>
+        <li>Không gửi được gì trước khi khách nhắn.</li>
+        <li>Tối đa 10 tin trong 48 giờ sau tin gần nhất của khách, sau đó tối đa 3 tin cho tới khi khách nhắn lại; kiểm tra có khóa để hai nhân viên không cùng dùng tin cuối.</li>
+        <li>Mỗi tin là chữ (tối đa 6.000 ký tự) hoặc một ảnh JPG/PNG (tối đa 3 MB); chỉ gửi ảnh khi TikTok báo hội thoại nhận được ảnh.</li>
+        <li>Nhân viên cũng có thể chia sẻ một video đã đăng trên chính tài khoản TikTok của doanh nghiệp (tin <code>SHARE_POST</code> mang ID bài đăng đó); không tải tệp video lên.</li>
+        <li>Ảnh, video khách gửi được lấy khi cần và không bao giờ lưu lại.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Nhật ký</h2>
+      <p>Đăng nhập, thay đổi người dùng, kết nối và ngắt kết nối kênh, xóa dữ liệu khách được ghi vào nhật ký kiểm toán giữ 1 năm; dòng nhật ký xóa chỉ ghi số mục đã xóa, không ghi tên khách hay nội dung. Log ứng dụng không chứa nội dung tin; token bị che.</p>
+    </section>
+    <section class="card">
+      <h2>Tối thiểu quyền</h2>
+      <p>Chỉ xin Business Messaging Read và Business Messaging Send. Không xin Auto Message Setting. Quyền vào máy chủ và cơ sở dữ liệu giới hạn cho quản trị viên có tên của META Z.</p>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Sự cố</h2>
+    <p>Khi nghi lộ token hoặc truy cập trái phép, chúng tôi tắt kênh bị ảnh hưởng, thu hồi và thay token cùng khóa mã hóa, dừng tin đang chờ gửi, giữ log, đánh giá phạm vi và báo TikTok cùng người bị ảnh hưởng không chậm trễ.</p>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Liên hệ bảo mật</h2>
+    <p>Báo lỗi bảo mật qua <a href="mailto:support@metazvn.net">support@metazvn.net</a>.</p>
+    <p class="muted">Cập nhật ngày 20/11/2026. Trang này không khẳng định đã được TikTok duyệt hay là đối tác của TikTok.</p>
+  </section>
+</main>
+<footer class="footer"><div class="wrap"><a href="/tiktok-business-messaging-vi.html">Tổng quan tích hợp</a> · <a href="/tiktok-business-messaging-privacy-vi.html">Quyền riêng tư</a> · <a href="/tiktok-business-messaging-data-deletion-vi.html">Xóa dữ liệu</a> · <a href="/privacy">Quyền riêng tư website</a> · <a href="/platform-access">API &amp; hồ sơ công ty</a></div></footer>
+</body>
+</html>
